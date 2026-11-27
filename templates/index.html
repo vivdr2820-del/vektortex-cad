@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>VektorTex CAD V13 Enterprise — Patronaje Paramétrico, AI Studio, 3D & Producción</title>
+  <link rel="stylesheet" href="/static/css/studio.css">
+</head>
+<body>
+
+  <!-- A. BARRA SUPERIOR PRINCIPAL COMPACTA (SIN SCROLL HORIZONTAL) -->
+  <header class="top-menubar">
+    <div class="brand-box">
+      <span>VEKTOR<span style="color:#38bdf8;">TEX</span></span>
+      <span class="brand-badge">CAD V13 PRO</span>
+    </div>
+
+    <nav class="menu-strip">
+      <!-- Menú Desplegable Archivo -->
+      <div class="dropdown-wrap">
+        <button class="menu-item">📁 Archivo ▾</button>
+        <div class="dropdown-menu">
+          <button onclick="guardarProyectoLocal()">💾 Guardar Proyecto (.vtex)</button>
+          <button onclick="document.getElementById('fileOpenInput').click()">📂 Abrir Proyecto (.vtex)</button>
+          <hr>
+          <button onclick="descargarArchivoEndpoint('/api/exportar_dxf', 'Patron_Industrial.dxf')">📐 Exportar DXF R2010</button>
+          <button onclick="descargarArchivoEndpoint('/api/exportar_seamly', 'Patron_Seamly2D.val')">🧵 Exportar Seamly2D (.val)</button>
+          <button onclick="descargarArchivoEndpoint('/api/exportar_paquete_comercial', 'Paquete_Comercial_VektorTex.zip')">📦 Paquete Comercial (.ZIP)</button>
+        </div>
+      </div>
+      <input type="file" id="fileOpenInput" accept=".vtex,.json" style="display:none;" onchange="abrirProyectoLocal(event)">
+
+      <button class="menu-item" onclick="abrirModalMedidas()">📏 Medidas</button>
+      <button class="menu-item" id="menu_diseno" onclick="cambiarVistaPrincipal('diseno', this)">👕 Geometral</button>
+      <button class="menu-item active" id="menu_patronaje" onclick="cambiarVistaPrincipal('patronaje', this)">📐 Patronaje</button>
+      <button class="menu-item" id="menu_transformaciones" onclick="cambiarVistaPrincipal('transformaciones', this)">✂️ Transformaciones</button>
+      <button class="menu-item" id="menu_escalado" onclick="cambiarVistaPrincipal('escalado', this)">📊 Escalado</button>
+      <button class="menu-item" id="menu_ai" onclick="cambiarVistaPrincipal('ai_studio', this)">🤖 AI Studio</button>
+      <button class="menu-item" id="menu_3d" onclick="cambiarVistaPrincipal('simulacion_3d', this)">🧊 Simulación 3D</button>
+      <button class="menu-item" id="menu_prod" onclick="cambiarVistaPrincipal('produccion', this)">🏭 Producción</button>
+    </nav>
+
+    <div class="mode-switch-box">
+      <div class="pill-toggle">
+        <button class="pill-btn" id="btnModoPrin" onclick="setModoExperiencia('principiante')">Guiado</button>
+        <button class="pill-btn active" id="btnModoProf" onclick="setModoExperiencia('profesional')">Pro</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA DE HERRAMIENTAS CONTEXTUAL -->
+  <div class="sub-toolbar">
+    <div class="tb-group">
+      <button class="tool-btn active" data-tool="cursor" onclick="seleccionarHerramienta('cursor')">🖱️ Nodos & Bézier</button>
+      <button class="tool-btn" data-tool="boton" onclick="seleccionarHerramienta('boton')">🔘 Botón</button>
+      <button class="tool-btn" data-tool="etiqueta" onclick="seleccionarHerramienta('etiqueta')">🏷️ Etiqueta</button>
+      <button class="tool-btn" data-tool="entretela" onclick="seleccionarHerramienta('entretela')">🟧 Entretela</button>
+      <button class="tool-btn" data-tool="piquete" onclick="seleccionarHerramienta('piquete')">✂️ Piquete</button>
+      <button class="tool-btn" onclick="deshacerCambio()">↩ Deshacer</button>
+      <button class="tool-btn" onclick="rehacerCambio()">↪ Rehacer</button>
+      <button class="tool-btn" onclick="resetearNodos()">⟲ Reset Nodos</button>
+    </div>
+    <div class="tb-group">
+      <button class="tool-btn" onclick="ajustarZoom(1.15)">🔍−</button>
+      <button class="tool-btn" onclick="ajustarZoom(0.85)">🔍+</button>
+      <button class="tool-btn" onclick="zoomFactor=1.0; actualizarTrazo(false)">100%</button>
+      <button class="tool-btn" onclick="descargarArchivoEndpoint('/api/exportar_seamly', 'Patron_Seamly2D.val')">⬇ .VAL</button>
+      <button class="tool-btn tool-btn-emerald" onclick="descargarArchivoEndpoint('/api/exportar_dxf', 'Patron_Industrial.dxf')">⬇ DXF R2010</button>
+    </div>
+  </div>
+
+  <!-- ESPACIO PRINCIPAL CAD (4 ZONAS) -->
+  <div class="main-workspace" id="cadMainLayout">
+
+    <!-- B. BARRA LATERAL IZQUIERDA -->
+    <aside class="left-sidebar" id="leftSidebar">
+      <div class="left-sidebar-header">
+        <span class="sidebar-title-txt" id="sidebarMainTitle">HERRAMIENTAS DE PATRONAJE</span>
+        <button class="tool-btn" onclick="toggleLeftSidebar()" title="Contraer/Expandir">⇄</button>
+      </div>
+      <div class="search-box-wrap">
+        <input type="text" class="search-input" placeholder="🔎 Buscar corte, pinza, manga, tiro..." oninput="filtrarHerramientas(this.value)">
+      </div>
+      <div class="sidebar-content">
+
+        <!-- PANEL ESPECIAL DE TRANSFORMACIONES (VISIBLE EN PESTAÑA TRANSFORMACIONES) -->
+        <div class="accordion-card" id="card_transformaciones_avanzadas" style="display:none; border-color:#2563eb;">
+          <div class="accordion-head" style="background:#dbeafe; color:#1e3a8a;" onclick="toggleAccordion(this)">
+            <span>✂️ Ingeniería de Transformaciones</span><span>▾</span>
+          </div>
+          <div class="accordion-body">
+            <div class="form-row">
+              <label>Traslado de Pinza:</label>
+              <select id="trans_traslado_pinza" onchange="aplicarTransformacionAvanzada()">
+                <option value="busto_base" selected>Pinza Base (Costado/Cintura)</option>
+                <option value="hombro">Trasladar a Hombro</option>
+                <option value="sisa">Trasladar a Sisa</option>
+                <option value="centro_escote">Trasladar a Centro Escote</option>
+                <option value="frunce_hombro">Convertir en Frunce / Pliegue</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Apertura Vuelo / Godet:</label>
+              <input type="range" id="trans_apertura_vuelo" min="0" max="16" step="0.5" value="0" oninput="aplicarTransformacionAvanzada()">
+              <span class="val-badge" id="v_trans_vuelo">0 cm</span>
+            </div>
+            <div class="form-row">
+              <label>Profundizar Sisa:</label>
+              <input type="range" id="trans_bajar_sisa" min="0" max="5" step="0.25" value="0" oninput="aplicarTransformacionAvanzada()">
+              <span class="val-badge" id="v_trans_sisa">0 cm</span>
+            </div>
+            <div class="form-row">
+              <label>Cruzar Delantero:</label>
+              <input type="range" id="trans_cruce_botones" min="0" max="8" step="0.5" value="0" oninput="aplicarTransformacionAvanzada()">
+              <span class="val-badge" id="v_trans_cruce">0 cm</span>
+            </div>
+            <button class="tool-btn tool-btn-primary" style="width:100%; margin-top:4px;" onclick="resetearTransformacionesAvanzadas()">Restaurar Bloque Base</button>
+          </div>
+        </div>
+
+        <!-- 1. BASE ANATÓMICA -->
+        <div class="accordion-card">
+          <div class="accordion-head" onclick="toggleAccordion(this)"><span>1. Base Anatómica y Prenda</span><span>▾</span></div>
+          <div class="accordion-body">
+            <div class="form-row">
+              <label>Tabla / Línea:</label>
+              <select id="linea" onchange="cambiarLinea()">
+                <option value="dama" selected>Femenino (Dama)</option>
+                <option value="caballero">Masculino (Caballero)</option>
+                <option value="juvenil">Juvenil (12A–14A)</option>
+                <option value="infantil">Infantil (4A–10A)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Módulo Prenda:</label>
+              <select id="ind_subtipo" onchange="cambiarSubtipo()">
+                <option value="corpino" selected>Parte Superior (Torso)</option>
+                <option value="pantalon">Parte Inferior (Pantalón)</option>
+                <option value="falda">Parte Inferior (Falda / Vestido)</option>
+                <option value="conjunto">Conjunto Completo</option>
+              </select>
+            </div>
+            <div class="form-row" id="row_conjunto_inf" style="display:none;">
+              <label>Inferior Conjunto:</label>
+              <select id="conjunto_inferior" onchange="cambiarSubtipo()">
+                <option value="pantalon" selected>Torso + Pantalón</option>
+                <option value="falda">Torso + Falda</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Talla Base:</label>
+              <select id="selectTalla" onchange="cargarTalla()"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. TEJIDO Y ELASTICIDAD -->
+        <div class="accordion-card">
+          <div class="accordion-head" onclick="toggleAccordion(this)"><span>2. Tejido y Elasticidad</span><span>▾</span></div>
+          <div class="accordion-body">
+            <div class="form-row">
+              <label>Tejido:</label>
+              <select id="tipo_tejido" onchange="aplicarPresetTejido()">
+                <option value="plano_algodon" selected>Tejido Plano (Popelina / Lino)</option>
+                <option value="sarga_denim">Sarga / Gabardina / Denim</option>
+                <option value="punto_jersey">Punto Jersey / Stretch</option>
+                <option value="lycra_deportiva">Lycra / Elastano Deportivo</option>
+                <option value="encaje_tul">Encaje / Gasa Fluida</option>
+                <option value="pano_sastreria">Paño / Lana Sastrería</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Stretch H:</label>
+              <input type="range" id="stretch_h" min="0" max="45" value="0" oninput="actualizarTrazo(false)">
+              <span class="val-badge" id="v_stretch_h">0%</span>
+            </div>
+            <div class="form-row">
+              <label>Stretch V:</label>
+              <input type="range" id="stretch_v" min="0" max="35" value="0" oninput="actualizarTrazo(false)">
+              <span class="val-badge" id="v_stretch_v">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. BIBLIOTECA PARTE SUPERIOR -->
+        <div class="accordion-card" id="card_torso">
+          <div class="accordion-head" onclick="toggleAccordion(this)"><span>3. Biblioteca Superior (C&C)</span><span>▾</span></div>
+          <div class="accordion-body">
+            <div class="form-row">
+              <label>Silueta / Corte:</label>
+              <select id="corte_talle" onchange="actualizarTrazo()">
+                <option value="regular_fit" selected>Regular Fit</option>
+                <option value="slim_fit">Slim Fit</option>
+                <option value="relaxed_fit">Relaxed Fit</option>
+                <option value="oversize">Oversize</option>
+                <option value="boxy_fit">Boxy Fit</option>
+                <option value="canesu">Con Canesú</option>
+                <option value="con_pinzas">Con Pinzas</option>
+                <option value="costadillos">Costadillos / Saco</option>
+                <option value="abrigo_saco">Abrigo / Blazer Largo</option>
+                <option value="peplum">Péplum</option>
+                <option value="evase">Evasé</option>
+                <option value="kimono">Kimono</option>
+                <option value="princesa" class="opt-mujer">Princesa</option>
+                <option value="princesa_dior" class="opt-mujer">Princesa Dior</option>
+                <option value="imperio" class="opt-mujer">Imperio</option>
+                <option value="corseteria" class="opt-mujer">Corsetería</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Escote:</label>
+              <select id="tipo_escote" onchange="actualizarTrazo()">
+                <option value="redondo" selected>Redondo</option>
+                <option value="v">Escote V</option>
+                <option value="cuadrado">Cuadrado</option>
+                <option value="corazon" class="opt-mujer">Corazón</option>
+                <option value="bote">Barco / Bote</option>
+                <option value="halter">Halter</option>
+                <option value="asimetrico">Asimétrico (1 Hombro)</option>
+                <option value="palabra_honor" class="opt-mujer">Palabra de Honor</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Edición Asimétrica:</label>
+              <input type="checkbox" id="check_asimetrico" onchange="actualizarTrazo()">
+            </div>
+            <div class="form-row">
+              <label>Manga:</label>
+              <select id="tipo_manga" onchange="actualizarTrazo()">
+                <option value="ninguna" selected>Sin Manga</option>
+                <option value="montada">Manga Básica / Montada</option>
+                <option value="sastre">Manga Sastre (2 Piezas)</option>
+                <option value="raglan">Manga Raglán</option>
+                <option value="japonesa">Manga Japonesa</option>
+                <option value="kimono">Manga Kimono</option>
+                <option value="murcielago">Manga Murciélago</option>
+                <option value="globo">Manga Globo</option>
+                <option value="acampanada">Manga Campana</option>
+                <option value="obispo">Manga Obispo</option>
+                <option value="farol">Manga Farol</option>
+                <option value="tulipan">Manga Tulipán</option>
+                <option value="dolman">Manga Dolman</option>
+                <option value="frunces">Manga con Frunce</option>
+                <option value="abertura">Manga con Abertura</option>
+                <option value="desmontable">Manga Desmontable</option>
+                <option value="corta">Manga Corta</option>
+                <option value="larga">Manga Larga</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Cuello:</label>
+              <select id="tipo_cuello" onchange="actualizarTrazo()">
+                <option value="ninguno" selected>Sin Cuello</option>
+                <option value="camisero">Cuello Camisero</option>
+                <option value="mao">Cuello Mao</option>
+                <option value="bebe">Cuello Bebé</option>
+                <option value="peter_pan">Cuello Peter Pan</option>
+                <option value="marinero">Cuello Marinero</option>
+                <option value="smoking">Cuello Smoking</option>
+                <option value="solapa">Cuello Solapa</option>
+                <option value="sastre">Cuello Sastre</option>
+                <option value="alto">Cuello Alto</option>
+                <option value="tortuga">Cuello Tortuga</option>
+                <option value="polo">Cuello Polo</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Puño:</label>
+              <select id="tipo_puno" onchange="actualizarTrazo()">
+                <option value="ninguno" selected>Sin Puño</option>
+                <option value="sencillo">Sencillo</option>
+                <option value="frances">Francés</option>
+                <option value="barril">Barril</option>
+                <option value="elastico">Elástico</option>
+                <option value="rib">Rib</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Bolsillo Sup.:</label>
+              <select id="bolsillo_superior" onchange="actualizarTrazo()">
+                <option value="ninguno" selected>Ninguno</option>
+                <option value="parche_pecho">Parche Pecho</option>
+                <option value="cargo_pecho">Cargo Utilitario</option>
+              </select>
+            </div>
+            <div class="form-row"><label>Holgura Pecho:</label><input type="range" id="holgura_pecho" min="-2" max="8" step="0.5" value="0" oninput="actualizarTrazo(false)"><span class="val-badge" id="v_hpecho">0 cm</span></div>
+            <div class="form-row"><label>Holgura Cintura:</label><input type="range" id="holgura_cintura" min="-2" max="8" step="0.5" value="0" oninput="actualizarTrazo(false)"><span class="val-badge" id="v_holg">0 cm</span></div>
+            <div class="form-row"><label>Bajar Escote:</label><input type="range" id="bajar_escote" min="0" max="18" step="0.5" value="0" oninput="actualizarTrazo(false)"><span class="val-badge" id="v_bajar">0 cm</span></div>
+            <div class="form-row"><label>Abrir Escote:</label><input type="range" id="abrir_escote" min="0" max="6" step="0.5" value="0" oninput="actualizarTrazo(false)"><span class="val-badge" id="v_abrir">0 cm</span></div>
+            <div class="form-row"><label>Largo Torso:</label><input type="range" id="ajuste_largo" min="-15" max="18" step="1" value="0" oninput="actualizarTrazo(false)"><span class="val-badge" id="v_largo">0 cm</span></div>
+            <input type="hidden" id="tipo_bajo" value="recto">
+          </div>
+        </div>
+
+        <!-- 4. BIBLIOTECA PARTE INFERIOR -->
+        <div class="accordion-card" id="card_inferior" style="display:none;">
+          <div class="accordion-head" onclick="toggleAccordion(this)"><span>4. Biblioteca Inferior</span><span>▾</span></div>
+          <div class="accordion-body">
+            <div id="bloque_pantalon">
+              <div class="form-row">
+                <label>Corte Pantalón:</label>
+                <select id="corte_pantalon" onchange="actualizarTrazo()">
+                  <option value="straight" selected>Straight Leg</option>
+                  <option value="slim">Slim Fit</option>
+                  <option value="skinny">Skinny</option>
+                  <option value="regular">Regular Fit</option>
+                  <option value="relaxed">Relaxed Fit</option>
+                  <option value="wide_leg">Wide Leg</option>
+                  <option value="palazzo" class="opt-mujer">Palazzo</option>
+                  <option value="flare">Flare</option>
+                  <option value="bootcut">Bootcut</option>
+                  <option value="tapered">Tapered</option>
+                  <option value="cargo">Cargo</option>
+                  <option value="jogger">Jogger</option>
+                  <option value="baggy">Baggy</option>
+                  <option value="culotte" class="opt-mujer">Culotte</option>
+                  <option value="capri">Capri</option>
+                  <option value="bermudas">Bermudas</option>
+                  <option value="shorts">Shorts</option>
+                  <option value="una_pinza">Pantalón 1 Pinza</option>
+                  <option value="doble_pinza">Pantalón 2 Pinzas</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>Altura Tiro:</label>
+                <select id="tipo_tiro" onchange="actualizarTrazo()">
+                  <option value="low">Bajo (Low Rise)</option>
+                  <option value="mid" selected>Medio (Mid Rise)</option>
+                  <option value="high">Alto (High Rise)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="bloque_falda" style="display:none;">
+              <div class="form-row">
+                <label>Silueta Falda:</label>
+                <select id="corte_falda" onchange="actualizarTrazo()">
+                  <option value="recta" selected>Recta</option>
+                  <option value="lapiz">Lápiz</option>
+                  <option value="linea_a">A-Line</option>
+                  <option value="circular">Circular</option>
+                  <option value="media_circular">Media Circular</option>
+                  <option value="plisada">Plisada</option>
+                  <option value="tableada">Tableada</option>
+                  <option value="campana">Campana</option>
+                  <option value="sirena">Sirena</option>
+                  <option value="godets">Godets</option>
+                  <option value="asimetrica">Asimétrica</option>
+                  <option value="wrap">Cruzada / Wrap</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label>Pretina:</label>
+              <select id="tipo_pretina" onchange="actualizarTrazo()">
+                <option value="recta_clasica" selected>Recta Clásica</option>
+                <option value="anatomica">Anatómica</option>
+                <option value="elastica">Elástica</option>
+                <option value="paperbag">Paperbag</option>
+                <option value="doble_boton">Doble Botón</option>
+                <option value="ninguna">Sin Pretina</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Bolsillos Inf.:</label>
+              <select id="bolsillo_inferior" onchange="actualizarTrazo()">
+                <option value="diagonal_americano" selected>Diagonal Americano</option>
+                <option value="lateral_costura">Oculto Costura</option>
+                <option value="parche_trasero">Parche Trasero</option>
+                <option value="ninguno">Sin Bolsillos</option>
+              </select>
+            </div>
+            <div class="form-row"><label>Holgura Cadera:</label><input type="range" id="holgura_cadera" min="-2" max="8" step="0.5" value="0" oninput="actualizarTrazo(false)"><span class="val-badge" id="v_hcad">0 cm</span></div>
+            <div class="form-row"><label>Vuelo / Bota:</label><input type="range" id="vuelo_falda" min="0" max="14" step="0.5" value="0" oninput="actualizarTrazo(false)"><span class="val-badge" id="v_vfalda">0 cm</span></div>
+            <div class="form-row"><label>Ajuste Largo:</label><input type="range" id="ajuste_largo_inf" min="-20" max="20" step="1" value="0" oninput="actualizarTrazo(false)"><span class="val-badge" id="v_linf">0 cm</span></div>
+          </div>
+        </div>
+
+        <!-- 5. MÁRGENES Y TENDIDO -->
+        <div class="accordion-card">
+          <div class="accordion-head" onclick="toggleAccordion(this)"><span>5. Márgenes y Tendido</span><span>▾</span></div>
+          <div class="accordion-body">
+            <div class="form-row">
+              <label>Disposición:</label>
+              <select id="modo_tela" onchange="actualizarTrazo()">
+                <option value="extendida" selected>Tela Extendida (1 Capa)</option>
+                <option value="doblada">Tela Doblada (2 Capas)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Ancho Rollo:</label>
+              <select id="ancho_tela" onchange="actualizarTrazo()">
+                <option value="110">110 cm</option>
+                <option value="140">140 cm</option>
+                <option value="150" selected>150 cm</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Margen Costura:</label>
+              <select id="margen_costura" onchange="actualizarTrazo()">
+                <option value="0">0.0 cm (Neto)</option>
+                <option value="1.0" selected>1.0 cm (Estándar)</option>
+                <option value="1.5">1.5 cm (Sastrería)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- C. ÁREA CENTRAL + E. PANEL INFERIOR -->
+    <div class="center-column">
+      <div class="beginner-banner" id="beginnerBanner">
+        <span id="beginnerText">🎓 Modo Principiante Activo</span>
+        <button class="tool-btn" onclick="setModoExperiencia('profesional')">Cambiar a Modo Pro</button>
+      </div>
+
+      <div class="canvas-wrapper">
+        <svg id="lienzo" viewBox="-40 -30 780 560"></svg>
+      </div>
+
+      <!-- E. PANEL INFERIOR -->
+      <section class="bottom-panel">
+        <div class="bottom-tabs">
+          <div class="btab-list">
+            <button class="btab active" onclick="cambiarTabInferior('calce', this)">✓ Auditoría de Calce Sincronizado</button>
+            <button class="btab" onclick="cambiarTabInferior('validacion', this)">📐 Validación de Gradación Industrial</button>
+            <button class="btab" onclick="cambiarTabInferior('historial', this)">🕒 Historial de Modificaciones</button>
+          </div>
+          <span style="font-size:10.5px; color:#64748b;">Unidades: cm • Arrastra los nodos azules o sus tiradores Bézier</span>
+        </div>
+        <div class="bottom-content" id="bottomContent"></div>
+      </section>
+    </div>
+
+    <!-- D. PANEL LATERAL DERECHO CONTEXTUAL -->
+    <aside class="right-inspector">
+      <div class="inspector-head">
+        <span>INSPECTOR CONTEXTUAL</span>
+        <span style="color:var(--accent);">CAD 2D</span>
+      </div>
+      <div class="inspector-body" id="inspectorBody"></div>
+    </aside>
+
+  </div>
+
+  <!-- MÓDULO 2: AI PATTERN RECOGNITION STUDIO CON REGLA DE CALIBRACIÓN -->
+  <section class="studio-workspace" id="aiStudioView">
+    <div style="max-width:1320px; margin:0 auto 14px auto;">
+      <h2 style="margin:0 0 4px 0;">🤖 AI Pattern Recognition Studio — Calibración Óptica</h2>
+      <p style="margin:0; font-size:12.5px; color:#475569;">Carga fotografías de prendas, bocetos o patrones escaneados. Arrastra los dos puntos de la regla sobre la imagen para calibrar la escala métrica real antes de reconstruir el patrón.</p>
+    </div>
+    <div class="studio-grid" style="grid-template-columns: 440px 1fr;">
+      <div class="studio-card">
+        <h3 style="margin:0 0 10px 0; font-size:14px;">1. Referencia Visual y Calibración</h3>
+        <div class="form-row">
+          <label>Tipo de Referencia:</label>
+          <select id="ai_tipo_fuente">
+            <option value="fotografia_prenda">Fotografía de Prenda Real</option>
+            <option value="boceto_mano">Boceto Hecho a Mano</option>
+            <option value="dibujo_digital">Dibujo Digital / Geometral</option>
+            <option value="patron_escaneado">Patrón Existente / Escaneado</option>
+          </select>
+        </div>
+        <div style="margin:8px 0;">
+          <input type="file" id="aiImageInput" accept="image/*" onchange="cargarVistaPreviaAI(event)">
+          <div style="font-size:11px; color:#64748b; margin-top:4px;">Archivo: <strong id="ai_file_name">ninguno</strong></div>
+        </div>
+
+        <!-- CONTENEDOR DE VISTA PREVIA + REGLA INTERACTIVA DE 2 PUNTOS -->
+        <div id="aiPreviewWrapper" style="display:none; position:relative; width:100%; height:230px; background:#0f172a; border-radius:6px; overflow:hidden; margin-bottom:10px; border:1px solid #cbd5e1;">
+          <img id="aiPreviewImg" style="width:100%; height:100%; object-fit:contain; display:block;" />
+          <svg id="aiCalibrationOverlay" viewBox="0 0 400 230" style="position:absolute; inset:0; width:100%; height:100%; cursor:crosshair;">
+            <line id="calLine" x1="90" y1="60" x2="310" y2="60" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,3" />
+            <circle id="calPt1" cx="90" cy="60" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2" style="cursor:grab;" />
+            <circle id="calPt2" cx="310" cy="60" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2" style="cursor:grab;" />
+            <rect id="calBadgeBg" x="155" y="34" width="90" height="18" rx="4" fill="rgba(15,23,42,0.85)" />
+            <text id="calLabel" x="200" y="46" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700">220 px</text>
+          </svg>
+        </div>
+
+        <div class="form-row">
+          <label>Medida Real de la Regla (cm):</label>
+          <input type="number" id="ai_medida_ref" value="42" step="0.5" oninput="actualizarCalibracionAI()">
+        </div>
+        <div style="font-size:10.5px; color:#0369a1; margin-bottom:6px;" id="aiEscalaInfo">Escala óptica: 5.24 px/cm</div>
+
+        <div style="margin-top:6px;">
+          <label style="font-size:11.5px; font-weight:600; display:block; margin-bottom:4px;">Descripción / Detalles Constructivos:</label>
+          <textarea id="ai_descripcion" rows="2" style="width:100%; border:1px solid #cbd5e1; border-radius:5px; padding:6px; font-size:11.5px;" placeholder="Ej. Camisa clásica manga larga con cuello camisero, puño sencillo y bolsillo en pecho..."></textarea>
+        </div>
+        <button class="tool-btn tool-btn-primary" style="width:100%; margin-top:10px; padding:7px;" onclick="ejecutarAnalisisIA()">🔍 Analizar Prenda y Proponer Patrón</button>
+      </div>
+      <div class="studio-card">
+        <h3 style="margin:0 0 10px 0; font-size:14px;">2. Propuesta Técnica de Patronaje (Editable)</h3>
+        <div id="aiResultadoBox" style="color:#64748b; font-size:12px;">
+          Sube una imagen o describe la prenda en el panel izquierdo para iniciar la interpretación visual y reconstrucción paramétrica.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÓDULO 6: VEKTOR TEX 3D STUDIO CON MAPA DE CALOR Y AVATAR PARAMÉTRICO -->
+  <section class="studio-workspace" id="studio3DView">
+    <div style="max-width:1320px; margin:0 auto 14px auto;">
+      <h2 style="margin:0 0 4px 0;">🧊 Vektor Tex 3D Studio — Simulación Paramétrica & Mapa de Tensión</h2>
+      <p style="margin:0; font-size:12.5px; color:#475569;">Envolvente volumétrica vinculada a tu tabla de medidas anatómicas, elasticidad del tejido y análisis de holgura/tensión por zona.</p>
+    </div>
+    <div class="studio-grid">
+      <div class="studio-card">
+        <h3 style="margin:0 0 10px 0; font-size:14px;">Control de Avatar y Física de Tela</h3>
+        <div class="form-row">
+          <label>Biotipo de Avatar:</label>
+          <select id="sim3d_avatar" onchange="renderizarSimulacion3D(ultimoResultado)">
+            <option value="estandar" selected>Estándar Antropométrico</option>
+            <option value="atletico">Atlético / Hombros Amplios</option>
+            <option value="plus">Tallas Amplias / Curvy</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Rotación 360°:</label>
+          <input type="range" id="sim3d_rotacion" min="-180" max="180" value="0" oninput="renderizarSimulacion3D(ultimoResultado)">
+          <span class="val-badge" id="sim3d_rot_lbl">0°</span>
+        </div>
+        <div class="form-row">
+          <label>Vista Simulación:</label>
+          <select id="sim3d_modo_vista" onchange="renderizarSimulacion3D(ultimoResultado)">
+            <option value="tejido" selected>Textura y Caída Real</option>
+            <option value="mapa_calor">Mapa de Calor (Tensión / Holgura)</option>
+            <option value="malla">Malla Estructural + Costuras</option>
+          </select>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:9px; border-radius:6px; font-size:11px; margin-top:10px;">
+          <strong>Escala de Presión / Calce:</strong>
+          <div style="display:flex; justify-content:space-between; margin-top:5px; font-weight:700;">
+            <span style="color:#0284c7;">■ Holgado (&gt;4cm)</span>
+            <span style="color:#059669;">■ Óptimo (1-4cm)</span>
+            <span style="color:#d97706;">■ Ajustado</span>
+            <span style="color:#dc2626;">■ Tensión</span>
+          </div>
+          <div id="sim3dDiagnostico" style="margin-top:8px; color:#334155;"></div>
+        </div>
+      </div>
+      <div class="studio-card" style="display:flex; justify-content:center; align-items:center;">
+        <svg id="svg3DCanvas" viewBox="0 0 560 440" style="width:100%; max-width:560px; height:440px;"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÓDULOS 9 y 10: INGENIERÍA DE PRODUCCIÓN, TIZADO INTERACTIVO Y GESTIÓN COMERCIAL -->
+  <section class="studio-workspace" id="produccionView">
+    <div style="max-width:1320px; margin:0 auto 14px auto; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h2 style="margin:0 0 4px 0;">🏭 Ingeniería de Producción, Tizado Interactivo y Gestión Comercial</h2>
+        <p style="margin:0; font-size:12.5px; color:#475569;">Arrastra piezas dentro del rollo, haz doble clic para rotar (0°/90°/45°) o ejecuta Auto-Nesting para maximizar el aprovechamiento.</p>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="tool-btn" onclick="descargarArchivoEndpoint('/api/exportar_csv_medidas', 'Tabla_Escalado_Tallas.csv')">📊 Exportar CSV Medidas</button>
+        <button class="tool-btn tool-btn-emerald" onclick="descargarArchivoEndpoint('/api/exportar_paquete_comercial', 'Paquete_Comercial_Completo.zip')">📦 Paquete Comercial (.ZIP)</button>
+      </div>
+    </div>
+
+    <div class="studio-grid">
+      <div class="studio-card">
+        <h3 style="margin:0 0 10px 0; font-size:14px;">Calculadora de Costos y Precio Sugerido</h3>
+        <div class="form-row"><label>Costo Tela ($/m²):</label><input type="number" id="cost_tela_m2" value="7.50" step="0.5" onchange="actualizarTrazo(false)"></div>
+        <div class="form-row"><label>Tiempo Confección (min):</label><input type="number" id="cost_minutos" value="32" step="1" onchange="actualizarTrazo(false)"></div>
+        <div class="form-row"><label>Margen Utilidad (%):</label><input type="number" id="cost_margen" value="45" step="1" onchange="actualizarTrazo(false)"></div>
+        <table class="pro-table" id="tablaEscandallo" style="margin-top:10px;"></table>
+      </div>
+
+      <div class="studio-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:14px;">Optimización de Tizado (Marker Making)</h3>
+          <div style="display:flex; gap:5px;">
+            <button class="tool-btn tool-btn-primary" onclick="ejecutarAutoNesting()">⚡ Auto-Nesting (Optimizar)</button>
+            <button class="tool-btn" onclick="nestCustomState=null; renderizarProduccionYComercio(ultimoResultado)">↺ Reset</button>
+          </div>
+        </div>
+        <svg id="svgMarkerPreview" style="width:100%; height:210px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:10px; background:#f8fafc; cursor:grab;"></svg>
+        <table class="pro-table" id="tablaOperaciones"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL DE MEDIDAS ANATÓMICAS -->
+  <div class="modal-overlay" id="modalMedidas">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px 0; font-size:15px;">📏 Tabla de Medidas Anatómicas (cm)</h3>
+      <p style="margin:0 0 12px 0; font-size:11.5px; color:#475569;">Edita medidas individuales; todas las piezas relacionadas y piquetes se recalcularán automáticamente.</p>
+      <div class="grid-2col">
+        <div class="mini-field"><label>Busto / Pecho (cm)</label><input type="number" id="busto" step="0.5"></div>
+        <div class="mini-field"><label>Cintura (cm)</label><input type="number" id="cintura" step="0.5"></div>
+        <div class="mini-field"><label>Cadera (cm)</label><input type="number" id="cadera" step="0.5"></div>
+        <div class="mini-field"><label>Talle Delantero (cm)</label><input type="number" id="talle_del" step="0.5"></div>
+        <div class="mini-field"><label>Talle Espalda (cm)</label><input type="number" id="talle_esp" step="0.5"></div>
+        <div class="mini-field"><label>Ancho Espalda (cm)</label><input type="number" id="ancho_espalda" step="0.5"></div>
+        <div class="mini-field"><label>Altura Busto (cm)</label><input type="number" id="altura_busto" step="0.5"></div>
+        <div class="mini-field"><label>Separación Busto (cm)</label><input type="number" id="separacion_busto" step="0.5"></div>
+        <div class="mini-field"><label>Largo Manga (cm)</label><input type="number" id="largo_manga" step="0.5"></div>
+        <div class="mini-field"><label>Contorno Brazo (cm)</label><input type="number" id="contorno_brazo" step="0.5"></div>
+        <div class="mini-field"><label>Puño Base (cm)</label><input type="number" id="puno_base" step="0.5"></div>
+        <div class="mini-field"><label>Largo Falda (cm)</label><input type="number" id="largo_falda" step="0.5"></div>
+        <div class="mini-field"><label>Largo Pantalón (cm)</label><input type="number" id="largo_pantalon" step="0.5"></div>
+        <div class="mini-field"><label>Altura Tiro (cm)</label><input type="number" id="tiro" step="0.5"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="tool-btn" onclick="cerrarModalMedidas()">Cerrar</button>
+        <button class="tool-btn tool-btn-emerald" onclick="cerrarModalMedidas(); actualizarTrazo(true)">✓ Aplicar y Recalcular</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="status-footer">
+    <span id="statusLeft">VektorTex CAD V13 Enterprise • Motor C&C + Seamly2D + AI Pattern Studio</span>
+    <span>Autoguardado local activo • Unidades: cm</span>
+  </footer>
+
+  <script src="/static/js/studio.js"></script>
+</body>
+</html>
