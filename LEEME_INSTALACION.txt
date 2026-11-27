@@ -1,0 +1,14 @@
+INSTRUCCIONES DE INSTALACIÓN RÁPIDA — VEKTORTEX CAD V13 PRO (ACTUALIZACIÓN COMPLETA)
+====================================================================================
+
+Este paquete contiene los 4 archivos actualizados respetando exactamente la estructura de carpetas de tu proyecto VektorTex_Enterprise_V3:
+
+1. Extrae (descomprime) este archivo ZIP.
+2. Copia y pega las carpetas 'templates', 'static' y 'modules' directamente dentro de tu carpeta 'VektorTex_Enterprise_V3' en el Escritorio (cuando Windows te pregunte, selecciona "Reemplazar los archivos en el destino").
+   - templates/index.html
+   - static/css/studio.css
+   - static/js/studio.js
+   - modules/ai_pattern_studio.py
+3. Si tienes el servidor abierto en la ventana negra de comandos, presiónale Ctrl + C y vuelve a ejecutar:
+   py app.py
+4. Abre tu navegador en http://127.0.0.1:5000 y presiona Ctrl + F5 para cargar los nuevos estilos y funciones.

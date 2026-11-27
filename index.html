@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>VektorTex CAD V12 — Modular por Prenda, Calce Exacto & Geometral Completo</title>
+  <style>
+    :root {
+      --bg-ribbon: #0f172a;
+      --bg-toolbox: #e2e8f0;
+      --bg-canvas: #f8fafc;
+      --accent: #2563eb;
+      --emerald: #059669;
+      --text-main: #0f172a;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; background: var(--bg-canvas); color: var(--text-main); overflow: hidden; }
+
+    .ribbon-top { background: var(--bg-ribbon); color: #f8fafc; padding: 0 12px; display: flex; justify-content: space-between; align-items: center; height: 48px; border-bottom: 1px solid #020617; gap: 10px; }
+    .brand { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .brand-tag { background: #059669; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+
+    .project-actions { display: flex; gap: 4px; align-items: center; background: #1e293b; padding: 4px 6px; border-radius: 6px; border: 1px solid #334155; }
+    .proj-btn { background: #334155; color: #f8fafc; border: none; padding: 4px 8px; font-size: 11px; font-weight: 600; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+    .proj-btn:hover { background: #475569; }
+    .proj-btn-accent { background: #0284c7; color: #fff; }
+    .proj-btn-accent:hover { background: #0369a1; }
+
+    .mode-tabs { display: flex; gap: 3px; height: 100%; align-items: center; overflow-x: auto; }
+    .mode-btn { background: transparent; color: #cbd5e1; border: none; padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; border-radius: 5px; white-space: nowrap; }
+    .mode-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .mode-btn.active { background: #2563eb; color: #ffffff; }
+
+    .draw-toolbar { background: #ffffff; border-bottom: 1px solid var(--border); padding: 4px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; height: 38px; gap: 8px; overflow-x: auto; }
+    .tool-group { display: flex; align-items: center; gap: 4px; }
+    .tool-pal-btn { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px 8px; font-size: 11px; font-weight: 700; color: #334155; cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .tool-pal-btn:hover { background: #e2e8f0; }
+    .tool-pal-btn.active-tool { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; box-shadow: inset 0 0 0 1px #2563eb; }
+    .tool-pal-btn.active-orange { background: #ffedd5; border-color: #ea580c; color: #c2410c; box-shadow: inset 0 0 0 1px #ea580c; }
+
+    .tb-btn { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 8px; font-size: 11px; font-weight: 600; color: #1e293b; cursor: pointer; white-space: nowrap; }
+    .tb-btn:hover { background: #e2e8f0; }
+    .tb-btn-green { background: #059669; color: #fff; border-color: #047857; }
+    .tb-btn-green:hover { background: #047857; }
+
+    .workspace { display: flex; flex: 1; overflow: hidden; }
+    .toolbox-izq { width: 345px; background: var(--bg-toolbox); border-right: 1px solid var(--border); overflow-y: auto; padding: 7px; display: flex; flex-direction: column; gap: 6px; }
+    .drawer { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; }
+    .drawer-head { background: #f8fafc; padding: 7px 10px; font-size: 11.5px; font-weight: 800; color: #0f172a; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; user-select: none; }
+    .drawer-head:hover { background: #eff6ff; color: #1d4ed8; }
+    .drawer-body { padding: 8px 10px; display: block; }
+    .drawer.closed .drawer-body { display: none; }
+    .drawer.closed .drawer-head { border-bottom: none; }
+
+    .sub-bloque-titulo { font-size: 10.5px; font-weight: 800; color: #0369a1; background: #f0f9ff; padding: 4px 7px; border-radius: 4px; margin: 6px 0; border-left: 3px solid #0284c7; }
+
+    .campo { margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; }
+    .campo label { color: #334155; font-weight: 500; }
+    .campo select, .campo input[type="text"], .campo input[type="number"] { width: 175px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 11px; background: #fff; }
+    .campo input[type="range"] { width: 92px; accent-color: var(--accent); }
+    .badge { font-size: 10px; background: #e2e8f0; color: #0f172a; padding: 2px 5px; border-radius: 4px; font-weight: 700; min-width: 40px; text-align: center; }
+
+    .grid-medidas { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .campo-mini { display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: #475569; font-weight: 700; }
+    .campo-mini input { width: 100%; padding: 3px 5px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+    .canvas-area { flex: 1; display: flex; flex-direction: column; background: #eef2f6; position: relative; overflow: hidden; }
+    svg { width: 100%; height: 100%; background: #ffffff; user-select: none; }
+    .nodo-cad { cursor: grab; }
+    .nodo-cad:hover { r: 6.5; fill: #1d4ed8; }
+    .editable-text { cursor: pointer; }
+    .editable-text:hover { fill: #2563eb; text-decoration: underline; }
+
+    .canvas-footer { background: #ffffff; border-top: 1px solid #cbd5e1; padding: 6px 12px; max-height: 150px; overflow-y: auto; }
+
+    .full-page-view { flex: 1; padding: 24px 32px; overflow-y: auto; background: #f8fafc; display: none; }
+    .view-container { max-width: 1080px; margin: 0 auto; }
+    .pro-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; font-size: 11.5px; margin-bottom: 12px; }
+    .pro-table th { background: #1e293b; color: #fff; padding: 5px 8px; text-align: left; font-weight: 600; }
+    .pro-table td { padding: 4px 8px; border-bottom: 1px solid #e2e8f0; color: #1e293b; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; justify-content: center; align-items: center; z-index: 999; }
+    .modal-box { background: #ffffff; border-radius: 10px; padding: 20px; width: 460px; max-width: 92vw; box-shadow: 0 20px 35px rgba(0,0,0,0.25); }
+
+    .status-bar { background: #e2e8f0; border-top: 1px solid #cbd5e1; height: 24px; padding: 0 14px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #334155; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="ribbon-top">
+    <div class="brand">VEKTOR<span style="color:#38bdf8;">TEX</span> <span class="brand-tag">CAD V12 MODULAR</span></div>
+
+    <div class="project-actions">
+      <button class="proj-btn" onclick="nuevoProyecto()">📄 Nuevo</button>
+      <button class="proj-btn" onclick="document.getElementById('inputAbrirProyecto').click()">📂 Abrir</button>
+      <input type="file" id="inputAbrirProyecto" accept=".vtex,.json" style="display:none;" onchange="abrirProyecto(event)">
+      <button class="proj-btn" onclick="guardarProyecto()">💾 Guardar</button>
+      <button class="proj-btn proj-btn-accent" onclick="abrirModalMedidas()">📏 Introducir Medidas</button>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-btn active" onclick="cambiarModo('borrador', this)">✏️ Dibujo & Calce</button>
+      <button class="mode-btn" onclick="cambiarModo('escalado', this)">📐 Escalado Pulcro</button>
+      <button class="mode-btn" onclick="cambiarModo('maquetacion', this)">🧵 Maquetación & Hilo</button>
+      <button class="mode-btn" onclick="cambiarModo('geometral', this)">👕 Geometral Terminado</button>
+      <button class="mode-btn" onclick="cambiarModo('ficha', this)">📋 Ficha & Avíos</button>
+    </div>
+  </div>
+
+  <div class="draw-toolbar">
+    <div class="tool-group">
+      <span style="font-weight:800; color:#475569; font-size:10.5px;">HERRAMIENTA:</span>
+      <button class="tool-pal-btn active-tool" id="tool_cursor" onclick="seleccionarHerramienta('cursor')">🖱️ Nodos / Textos</button>
+      <button class="tool-pal-btn" id="tool_boton" onclick="seleccionarHerramienta('boton')">🔘 Poner Botón</button>
+      <button class="tool-pal-btn" id="tool_broche" onclick="seleccionarHerramienta('broche')">🧷 Broche / Ojillo</button>
+      <button class="tool-pal-btn" id="tool_etiqueta" onclick="seleccionarHerramienta('etiqueta')">🏷️ Poner Etiqueta</button>
+      <button class="tool-pal-btn" id="tool_entretela" onclick="seleccionarHerramienta('entretela')">🟧 Marcar Entretela</button>
+      <button class="tool-pal-btn" id="tool_piquete" onclick="seleccionarHerramienta('piquete')">✂️ Piquete</button>
+      <button class="tb-btn" onclick="limpiarElementosDibujo()">🗑️ Limpiar Avíos</button>
+    </div>
+    <div class="tool-group">
+      <button class="tb-btn" onclick="ajustarZoom(1.15)">−</button>
+      <button class="tb-btn" onclick="ajustarZoom(0.85)">+</button>
+      <button class="tb-btn" onclick="zoomFactor=1.0; actualizarTrazo()">100%</button>
+      <button class="tb-btn tb-btn-green" onclick="descargarDXF()">⬇ DXF (R2010)</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="toolbox-izq" id="cajaHerramientas">
+
+      <!-- 1. BASE ANATOMICA Y TIPO DE PRENDA -->
+      <div class="drawer">
+        <div class="drawer-head" onclick="toggleDrawer(this)"><span>1. Base Anatómica y Tipo de Prenda</span><span>▾</span></div>
+        <div class="drawer-body">
+          <div class="campo">
+            <label>Género / Línea:</label>
+            <select id="linea" onchange="cambiarLineaIndependiente()">
+              <option value="dama" selected>Femenino (Dama)</option>
+              <option value="caballero">Masculino (Caballero)</option>
+              <option value="infantil">Infantil / Unisex</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Módulo a Patronar:</label>
+            <select id="ind_subtipo" onchange="cambiarSubtipoIndependiente()">
+              <option value="corpino" selected>Parte Superior (Torso)</option>
+              <option value="pantalon">Parte Inferior (Pantalón)</option>
+              <option value="falda">Parte Inferior (Falda)</option>
+              <option value="conjunto">Conjunto Completo (Superior + Inferior)</option>
+            </select>
+          </div>
+          <div class="campo" id="campo_conjunto_inf" style="display:none;">
+            <label>Pieza Inferior Conjunto:</label>
+            <select id="conjunto_inferior" onchange="cambiarSubtipoIndependiente()">
+              <option value="pantalon" selected>Torso + Pantalón</option>
+              <option value="falda">Torso + Falda</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Talla Base:</label>
+            <select id="selectTalla" onchange="cargarTalla()"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. TEJIDO Y ELASTICIDAD -->
+      <div class="drawer">
+        <div class="drawer-head" onclick="toggleDrawer(this)"><span>2. Tejido y Elasticidad (Stretch)</span><span>▾</span></div>
+        <div class="drawer-body">
+          <div class="campo">
+            <label>Material / Tejido:</label>
+            <select id="tipo_tejido" onchange="aplicarPresetTejido()">
+              <option value="plano_algodon" selected>Tejido Plano (Popelina / Lino)</option>
+              <option value="sarga_denim">Sarga / Gabardina / Denim</option>
+              <option value="punto_jersey">Punto Jersey / Algodón Stretch</option>
+              <option value="lycra_deportiva">Lycra / Elastano Deportivo</option>
+              <option value="encaje_tul">Encaje / Tul Elástico</option>
+              <option value="pano_sastreria">Paño / Lana Sastrería</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Elasticidad Horizontal:</label>
+            <input type="range" id="stretch_h" min="0" max="45" step="1" value="0" oninput="actualizarTrazo()">
+            <span class="badge" id="v_stretch_h">0%</span>
+          </div>
+          <div class="campo">
+            <label>Elasticidad Vertical:</label>
+            <input type="range" id="stretch_v" min="0" max="35" step="1" value="0" oninput="actualizarTrazo()">
+            <span class="badge" id="v_stretch_v">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PIEZAS DE TORSO -->
+      <div class="drawer" id="seccion_torso">
+        <div class="drawer-head" onclick="toggleDrawer(this)"><span>3. Diseño de Parte Superior (Torso)</span><span>▾</span></div>
+        <div class="drawer-body">
+          <div class="sub-bloque-titulo">A. Silueta y Escote del Cuerpo</div>
+          <div class="campo">
+            <label>Corte de Talle:</label>
+            <select id="corte_talle" onchange="actualizarTrazo()">
+              <option value="regular_fit" selected>Regular Fit</option>
+              <option value="slim_fit">Slim Fit</option>
+              <option value="relaxed_fit">Relaxed Fit</option>
+              <option value="oversize">Oversize</option>
+              <option value="boxy_fit">Boxy Fit</option>
+              <option value="corte_recto">Corte Recto</option>
+              <option value="canesu">Con Canesú</option>
+              <option value="con_pinzas">Con Pinzas</option>
+              <option value="costadillos">Costadillos</option>
+              <option value="peplum">Péplum</option>
+              <option value="evase">Evasé</option>
+              <option value="kimono">Kimono</option>
+              <option value="athletic_fit">Athletic Fit</option>
+              <option value="princesa" class="opt-mujer">Princesa (Femenino)</option>
+              <option value="princesa_dior" class="opt-mujer">Princesa Dior (Femenino)</option>
+              <option value="princesa_frances" class="opt-mujer">Princesa Francés (Femenino)</option>
+              <option value="imperio" class="opt-mujer">Imperio (Femenino)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Tipo de Escote:</label>
+            <select id="tipo_escote" onchange="actualizarTrazo()">
+              <option value="redondo" selected>Escote redondo</option>
+              <option value="v">Escote en V</option>
+              <option value="cuadrado">Escote cuadrado</option>
+              <option value="corazon" class="opt-mujer">Escote corazón (Femenino)</option>
+              <option value="bote">Escote bote</option>
+              <option value="halter">Escote halter</option>
+              <option value="hombros_descubiertos">Hombros descubiertos</option>
+              <option value="u">Escote U</option>
+              <option value="profundo">Escote profundo</option>
+              <option value="bardot">Escote bardot</option>
+              <option value="cuadrado_profundo">Cuadrado profundo</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Acabado de Bajo:</label>
+            <select id="tipo_bajo" onchange="actualizarTrazo()">
+              <option value="recto" selected>Bajo Recto</option>
+              <option value="curvo">Bajo Curvo (Camisero)</option>
+              <option value="redondeado">Bajo Redondeado</option>
+            </select>
+          </div>
+
+          <div class="sub-bloque-titulo">B. Mangas, Cuellos, Puños y Bolsillo</div>
+          <div class="campo">
+            <label>Tipo de Manga:</label>
+            <select id="tipo_manga" onchange="actualizarTrazo()">
+              <option value="ninguna" selected>Sin Manga (Solo Cuerpo)</option>
+              <option value="montada">Manga montada</option>
+              <option value="raglan">Manga raglán</option>
+              <option value="kimono">Manga kimono</option>
+              <option value="dolman">Manga dolman</option>
+              <option value="abullonada">Manga abullonada</option>
+              <option value="obispo">Manga obispo</option>
+              <option value="acampanada">Manga acampanada</option>
+              <option value="mariposa">Manga mariposa</option>
+              <option value="casquillo">Manga casquillo</option>
+              <option value="farol">Manga farol</option>
+              <option value="murcielago">Manga murciélago</option>
+              <option value="japonesa">Manga japonesa</option>
+              <option value="dos_piezas">Manga de dos piezas</option>
+              <option value="sastre">Manga sastre</option>
+              <option value="globo">Manga globo</option>
+              <option value="corta">Manga corta</option>
+              <option value="larga">Manga larga</option>
+              <option value="tres_cuartos">Manga tres cuartos</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Tipo de Cuello:</label>
+            <select id="tipo_cuello" onchange="actualizarTrazo()">
+              <option value="ninguno" selected>Sin Cuello</option>
+              <option value="camisero">Cuello camisero</option>
+              <option value="mao">Cuello mao</option>
+              <option value="bebe">Cuello bebé (Peter Pan)</option>
+              <option value="smoking">Cuello smoking</option>
+              <option value="chal">Cuello chal</option>
+              <option value="solapa">Cuello solapa</option>
+              <option value="tortuga">Cuello tortuga</option>
+              <option value="falso_tortuga">Cuello falso tortuga</option>
+              <option value="marinero">Cuello marinero</option>
+              <option value="capucha">Cuello con capucha</option>
+              <option value="italiano">Cuello italiano</option>
+              <option value="ingles">Cuello inglés</option>
+              <option value="frances">Cuello francés</option>
+              <option value="polo">Cuello polo</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Tipo de Puño:</label>
+            <select id="tipo_puno" onchange="actualizarTrazo()">
+              <option value="ninguno" selected>Sin Puño</option>
+              <option value="sencillo">Puño sencillo</option>
+              <option value="frances">Puño francés</option>
+              <option value="barril">Puño de barril</option>
+              <option value="elastico">Puño elástico</option>
+              <option value="rib">Puño de rib</option>
+              <option value="vuelto">Puño vuelto</option>
+              <option value="dos_botones">Puño 2 botones</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Bolsillo Superior:</label>
+            <select id="bolsillo_superior" onchange="actualizarTrazo()">
+              <option value="ninguno" selected>Sin Bolsillo Superior</option>
+              <option value="parche_pecho">Bolsillo Parche en Pecho</option>
+              <option value="cargo_pecho">Bolsillo Cargo Utilitario</option>
+            </select>
+          </div>
+
+          <div class="sub-bloque-titulo">C. Desahogos y Escote Superior</div>
+          <div class="campo"><label>Holgura Pecho:</label><input type="range" id="holgura_pecho" min="-2" max="8" step="0.5" value="0" oninput="actualizarTrazo()"><span class="badge" id="v_hpecho">0 cm</span></div>
+          <div class="campo"><label>Holgura Cintura:</label><input type="range" id="holgura_cintura" min="-2" max="8" step="0.5" value="0" oninput="actualizarTrazo()"><span class="badge" id="v_holg">0 cm</span></div>
+          <div class="campo"><label>Bajar Escote:</label><input type="range" id="bajar_escote" min="0" max="18" step="0.5" value="0" oninput="actualizarTrazo()"><span class="badge" id="v_bajar">0 cm</span></div>
+          <div class="campo"><label>Abrir Escote:</label><input type="range" id="abrir_escote" min="0" max="6" step="0.5" value="0" oninput="actualizarTrazo()"><span class="badge" id="v_abrir">0 cm</span></div>
+          <div class="campo"><label>Ajuste Largo Torso:</label><input type="range" id="ajuste_largo" min="-15" max="18" step="1" value="0" oninput="actualizarTrazo()"><span class="badge" id="v_largo">0 cm</span></div>
+        </div>
+      </div>
+
+      <!-- 4. PIEZAS DE PARTE INFERIOR -->
+      <div class="drawer" id="seccion_inferior" style="display:none;">
+        <div class="drawer-head" onclick="toggleDrawer(this)"><span id="titulo_seccion_inf">4. Diseño de Parte Inferior</span><span>▾</span></div>
+        <div class="drawer-body">
+          <div id="sub_pantalon">
+            <div class="sub-bloque-titulo">A. Corte y Altura de Tiro (Pantalón)</div>
+            <div class="campo">
+              <label>Corte Pantalón:</label>
+              <select id="corte_pantalon" onchange="actualizarTrazo()">
+                <option value="straight" selected>Straight Leg</option>
+                <option value="skinny">Skinny</option>
+                <option value="slim">Slim Fit</option>
+                <option value="regular">Regular Fit</option>
+                <option value="relaxed">Relaxed Fit</option>
+                <option value="tapered">Tapered Fit</option>
+                <option value="carrot">Carrot Fit</option>
+                <option value="baggy">Baggy</option>
+                <option value="wide_leg">Wide Leg</option>
+                <option value="bootcut">Bootcut</option>
+                <option value="flare">Flare</option>
+                <option value="barrel">Barrel Leg</option>
+                <option value="palazzo" class="opt-mujer">Palazzo (Femenino)</option>
+                <option value="culotte" class="opt-mujer">Culotte (Femenino)</option>
+                <option value="jogger">Jogger</option>
+                <option value="cargo">Cargo</option>
+                <option value="paperbag" class="opt-mujer">Paperbag (Femenino)</option>
+                <option value="flat_front">Flat Front</option>
+                <option value="una_pinza">Una Pinza</option>
+                <option value="doble_pinza">Doble Pinza</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>Altura de Tiro:</label>
+              <select id="tipo_tiro" onchange="actualizarTrazo()">
+                <option value="low">Low Rise (Cadera)</option>
+                <option value="mid" selected>Mid Rise (Medio)</option>
+                <option value="high">High Rise (Cintura Alta)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="sub_falda" style="display:none;">
+            <div class="sub-bloque-titulo">A. Silueta de Falda</div>
+            <div class="campo">
+              <label>Silueta Falda:</label>
+              <select id="corte_falda" onchange="actualizarTrazo()">
+                <option value="recta" selected>Falda Recta Clásica</option>
+                <option value="lapiz">Falda Lápiz (Entubada)</option>
+                <option value="evase">Falda Evasé</option>
+                <option value="linea_a">Falda Línea A</option>
+                <option value="circular">Falda Amplia / Vuelo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-bloque-titulo">B. Pretina / Cinturilla y Bolsillos Inferiores</div>
+          <div class="campo">
+            <label>Pretina / Cinturilla:</label>
+            <select id="tipo_pretina" onchange="actualizarTrazo()">
+              <option value="recta_clasica" selected>Pretina Recta Clásica</option>
+              <option value="anatomica">Pretina Anatómica</option>
+              <option value="elastica">Pretina Elástica</option>
+              <option value="paperbag">Pretina Paperbag</option>
+              <option value="doble_boton">Pretina Doble Botón</option>
+              <option value="ninguna">Sin Pretina (Vista Interna)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Bolsillos Inferiores:</label>
+            <select id="bolsillo_inferior" onchange="actualizarTrazo()">
+              <option value="diagonal_americano" selected>Bolsillo Diagonal Americano</option>
+              <option value="lateral_costura">Bolsillo Oculto en Costura</option>
+              <option value="parche_trasero">Bolsillo Parche Trasero</option>
+              <option value="ninguno">Sin Bolsillos</option>
+            </select>
+          </div>
+
+          <div class="sub-bloque-titulo">C. Amplitud y Largo Inferior</div>
+          <div class="campo"><label>Holgura Cadera:</label><input type="range" id="holgura_cadera" min="-2" max="8" step="0.5" value="0" oninput="actualizarTrazo()"><span class="badge" id="v_hcad">0 cm</span></div>
+          <div class="campo"><label>Vuelo / Bota:</label><input type="range" id="vuelo_falda" min="0" max="14" step="0.5" value="0" oninput="actualizarTrazo()"><span class="badge" id="v_vfalda">0 cm</span></div>
+          <div class="campo"><label>Ajuste Largo Inf.:</label><input type="range" id="ajuste_largo_inf" min="-20" max="20" step="1" value="0" oninput="actualizarTrazo()"><span class="badge" id="v_linf">0 cm</span></div>
+        </div>
+      </div>
+
+      <!-- 5. TENDIDO DE TELA Y MARGENES -->
+      <div class="drawer">
+        <div class="drawer-head" onclick="toggleDrawer(this)"><span id="titulo_seccion_tela">4. Tendido de Tela y Márgenes</span><span>▾</span></div>
+        <div class="drawer-body">
+          <div class="campo">
+            <label>Disposición Tela:</label>
+            <select id="modo_tela" onchange="nestCustomState=null; actualizarTrazo()">
+              <option value="extendida" selected>Tela Extendida (1 Capa Abierta)</option>
+              <option value="doblada">Tela Doblada al Lomo (2 Capas)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Ancho Rollo Tela:</label>
+            <select id="ancho_tela" onchange="nestCustomState=null; actualizarTrazo()">
+              <option value="110">110 cm</option>
+              <option value="140">140 cm</option>
+              <option value="150" selected>150 cm</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Margen Costura:</label>
+            <select id="margen_costura" onchange="nestCustomState=null; actualizarTrazo()">
+              <option value="0">0.0 cm (Neto)</option>
+              <option value="1.0" selected>1.0 cm (Estándar)</option>
+              <option value="1.5">1.5 cm (Sastrería)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="canvas-area" id="areaLienzo">
+      <svg id="lienzo" viewBox="-40 -30 780 560"></svg>
+      <div class="canvas-footer" id="canvasFooter"></div>
+    </div>
+
+    <div class="full-page-view" id="view-ficha">
+      <div class="view-container">
+        <h2 style="margin:0 0 6px 0;">📋 Ficha Técnica de Corte, Calce Sincronizado y Avíos</h2>
+        <p style="font-size:13px; color:#475569; margin:0 0 16px 0;">Auditoría industrial de perímetros, elasticidad, hilo de tela y avíos dibujados sobre el molde.</p>
+        <table class="pro-table" id="tablaFichaGeneral"></table>
+        <h3 style="font-size:14px; margin-bottom:8px;">Auditoría de Calce Sincronizado</h3>
+        <table class="pro-table" id="tablaFichaCalce"></table>
+        <h3 style="font-size:14px; margin-bottom:8px;">Avíos, Entretelas y Etiquetas Colocadas</h3>
+        <table class="pro-table" id="tablaFichaAvios"></table>
+        <h3 style="font-size:14px; margin-bottom:8px;">Explosión de Piezas de Patronaje</h3>
+        <table class="pro-table" id="tablaFichaPiezas"></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalMedidas">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px 0; font-size:16px;">📏 Introducir Medidas Anatómicas (cm)</h3>
+      <p style="font-size:12px; color:#475569; margin:0 0 14px 0;">Modifica cualquier medida; el sistema recalcula y calza todas las piezas automáticamente.</p>
+      <div class="grid-medidas">
+        <div class="campo-mini"><label>Busto / Pecho (cm)</label><input type="number" id="busto" step="0.5"></div>
+        <div class="campo-mini"><label>Cintura (cm)</label><input type="number" id="cintura" step="0.5"></div>
+        <div class="campo-mini"><label>Cadera (cm)</label><input type="number" id="cadera" step="0.5"></div>
+        <div class="campo-mini"><label>Talle Delantero (cm)</label><input type="number" id="talle_del" step="0.5"></div>
+        <div class="campo-mini"><label>Talle Espalda (cm)</label><input type="number" id="talle_esp" step="0.5"></div>
+        <div class="campo-mini"><label>Ancho Espalda (cm)</label><input type="number" id="ancho_espalda" step="0.5"></div>
+        <div class="campo-mini"><label>Altura Busto (cm)</label><input type="number" id="altura_busto" step="0.5"></div>
+        <div class="campo-mini"><label>Separación Busto (cm)</label><input type="number" id="separacion_busto" step="0.5"></div>
+        <div class="campo-mini"><label>Largo Manga (cm)</label><input type="number" id="largo_manga" step="0.5"></div>
+        <div class="campo-mini"><label>Contorno Brazo (cm)</label><input type="number" id="contorno_brazo" step="0.5"></div>
+        <div class="campo-mini"><label>Puño Base (cm)</label><input type="number" id="puno_base" step="0.5"></div>
+        <div class="campo-mini"><label>Largo Falda (cm)</label><input type="number" id="largo_falda" step="0.5"></div>
+        <div class="campo-mini"><label>Largo Pantalón (cm)</label><input type="number" id="largo_pantalon" step="0.5"></div>
+        <div class="campo-mini"><label>Altura Tiro (cm)</label><input type="number" id="tiro" step="0.5"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="tb-btn" onclick="cerrarModalMedidas()">Cancelar</button>
+        <button class="tb-btn tb-btn-green" onclick="cerrarModalMedidas(); actualizarTrazo()">✓ Amoldar y Calzar Todo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="statusLeft">Herramienta: 🖱️ Nodos / Textos • Caja de herramientas organizada por módulo superior, inferior o conjunto completo.</span>
+    <span id="statusRight">Hilo de Tela (Urdimbre) marcado en azul • Unidades: cm</span>
+  </div>
+
+<script>
+  let modoActual = 'borrador';
+  let herramientaActiva = 'cursor';
+  let catalogoTallas = {};
+  let catalogoTejidos = {};
+  let ultimoResultado = null;
+  let nestCustomState = null;
+  let zoomFactor = 1.0;
+
+  let elementosDibujo = [];
+  let textosCustom = {};
+  let nodosOffset = {};
+
+  function toggleDrawer(headEl) {
+    const drawer = headEl.parentElement;
+    drawer.classList.toggle('closed');
+    const arrow = headEl.querySelector('span:last-child');
+    if (arrow) arrow.innerText = drawer.classList.contains('closed') ? '▸' : '▾';
+  }
+
+  function ajustarZoom(factor) {
+    zoomFactor = Math.max(0.45, Math.min(2.2, zoomFactor * factor));
+    actualizarTrazo();
+  }
+
+  function seleccionarHerramienta(tool) {
+    herramientaActiva = tool;
+    document.querySelectorAll('.tool-pal-btn').forEach(b => b.classList.remove('active-tool', 'active-orange'));
+    const btn = document.getElementById('tool_' + tool);
+    if (btn) btn.classList.add(tool === 'entretela' ? 'active-orange' : 'active-tool');
+  }
+
+  function limpiarElementosDibujo() { elementosDibujo = []; actualizarTrazo(); }
+
+  function nuevoProyecto() {
+    if (!confirm("¿Crear un nuevo patrón desde cero?")) return;
+    elementosDibujo = []; textosCustom = {}; nodosOffset = {}; nestCustomState = null;
+    document.getElementById('linea').value = 'dama';
+    document.getElementById('ind_subtipo').value = 'corpino';
+    document.getElementById('tipo_tejido').value = 'plano_algodon';
+    aplicarPresetTejido();
+    cambiarSubtipoIndependiente();
+    cargarTalla();
+  }
+
+  function guardarProyecto() {
+    const proyecto = { version: "VektorTex_V12", payload: obtenerPayload(), elementosDibujo, textosCustom, nodosOffset };
+    const blob = new Blob([JSON.stringify(proyecto, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Patron_${proyecto.payload.linea.toUpperCase()}_${proyecto.payload.subtipo.toUpperCase()}.vtex`;
+    a.click();
+  }
+
+  function abrirProyecto(evt) {
+    const file = evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        const p = data.payload;
+        document.getElementById('linea').value = p.linea;
+        document.getElementById('ind_subtipo').value = p.subtipo;
+        for (let k in p.medidas) { if (document.getElementById(k)) document.getElementById(k).value = p.medidas[k]; }
+        for (let k in p.transformaciones) { if (document.getElementById(k)) document.getElementById(k).value = p.transformaciones[k]; }
+        elementosDibujo = data.elementosDibujo || [];
+        textosCustom = data.textosCustom || {};
+        nodosOffset = data.nodosOffset || {};
+        actualizarSelectoresCorte();
+        actualizarTrazo();
+      } catch (e) { alert("Archivo de proyecto no válido."); }
+    };
+    reader.readAsText(file);
+  }
+
+  function abrirModalMedidas() { document.getElementById('modalMedidas').style.display = 'flex'; }
+  function cerrarModalMedidas() { document.getElementById('modalMedidas').style.display = 'none'; }
+
+  async function iniciar() {
+    const res = await fetch('/api/catalogo_base');
+    const cat = await res.json();
+    catalogoTallas = cat.tallas;
+    catalogoTejidos = cat.tejidos;
+    cambiarLineaIndependiente();
+  }
+
+  function aplicarPresetTejido() {
+    const id = document.getElementById('tipo_tejido').value;
+    const info = catalogoTejidos[id];
+    if (info) {
+      document.getElementById('stretch_h').value = info.stretch_h;
+      document.getElementById('stretch_v').value = info.stretch_v;
+    }
+    actualizarTrazo();
+  }
+
+  function cambiarLineaIndependiente() {
+    const linea = document.getElementById('linea').value;
+    const sel = document.getElementById('selectTalla');
+    const tallas = Object.keys(catalogoTallas[linea] || {});
+    const def = linea === 'infantil' ? '8A' : 'M';
+    sel.innerHTML = tallas.map(t => `<option value="${t}" ${t===def?'selected':''}>${t}</option>`).join('');
+    actualizarSelectoresCorte();
+    cargarTalla();
+  }
+
+  function cambiarSubtipoIndependiente() {
+    actualizarSelectoresCorte();
+    nestCustomState = null;
+    actualizarTrazo();
+  }
+
+  function actualizarSelectoresCorte() {
+    const subtipo = document.getElementById('ind_subtipo').value;
+    const linea = document.getElementById('linea').value;
+    const conjInf = document.getElementById('conjunto_inferior').value;
+
+    const secTorso = document.getElementById('seccion_torso');
+    const secInf = document.getElementById('seccion_inferior');
+    const campoConj = document.getElementById('campo_conjunto_inf');
+    const subPant = document.getElementById('sub_pantalon');
+    const subFalda = document.getElementById('sub_falda');
+    const titInf = document.getElementById('titulo_seccion_inf');
+    const titTela = document.getElementById('titulo_seccion_tela');
+
+    campoConj.style.display = (subtipo === 'conjunto') ? 'flex' : 'none';
+
+    if (subtipo === 'corpino') {
+      secTorso.style.display = 'block';
+      secInf.style.display = 'none';
+      titTela.innerText = '4. Tendido de Tela y Márgenes';
+    } else if (subtipo === 'pantalon') {
+      secTorso.style.display = 'none';
+      secInf.style.display = 'block';
+      subPant.style.display = 'block';
+      subFalda.style.display = 'none';
+      titInf.innerText = '3. Diseño de Parte Inferior (Pantalón)';
+      titTela.innerText = '4. Tendido de Tela y Márgenes';
+    } else if (subtipo === 'falda') {
+      secTorso.style.display = 'none';
+      secInf.style.display = 'block';
+      subPant.style.display = 'none';
+      subFalda.style.display = 'block';
+      titInf.innerText = '3. Diseño de Parte Inferior (Falda)';
+      titTela.innerText = '4. Tendido de Tela y Márgenes';
+    } else {
+      secTorso.style.display = 'block';
+      secInf.style.display = 'block';
+      subPant.style.display = (conjInf === 'pantalon') ? 'block' : 'none';
+      subFalda.style.display = (conjInf === 'falda') ? 'block' : 'none';
+      titInf.innerText = `4. Diseño de Parte Inferior (${conjInf === 'pantalon' ? 'Pantalón' : 'Falda'})`;
+      titTela.innerText = '5. Tendido de Tela y Márgenes';
+    }
+
+    document.querySelectorAll('.opt-mujer').forEach(opt => { opt.disabled = (linea !== 'dama'); });
+  }
+
+  function cargarTalla() {
+    const linea = document.getElementById('linea').value;
+    const t = document.getElementById('selectTalla').value;
+    const m = (catalogoTallas[linea] || {})[t];
+    if (!m) return;
+    for (let k in m) { if (document.getElementById(k)) document.getElementById(k).value = m[k]; }
+    nodosOffset = {};
+    actualizarTrazo();
+  }
+
+  function cambiarModo(nuevoModo, btn) {
+    modoActual = nuevoModo;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const esFicha = (nuevoModo === 'ficha');
+    document.getElementById('cajaHerramientas').style.display = esFicha ? 'none' : 'flex';
+    document.getElementById('areaLienzo').style.display = esFicha ? 'none' : 'flex';
+    document.getElementById('view-ficha').style.display = esFicha ? 'block' : 'none';
+    document.getElementById('canvasFooter').style.display = (nuevoModo === 'borrador' || nuevoModo === 'escalado') ? 'block' : 'none';
+
+    if (!ultimoResultado) return;
+    if (nuevoModo === 'escalado') dibujarEscaladoPulcro(ultimoResultado);
+    else if (nuevoModo === 'maquetacion') dibujarNestingEstructurado(ultimoResultado.nesting);
+    else if (nuevoModo === 'geometral') dibujarGeometralCompleto(ultimoResultado);
+    else if (nuevoModo === 'borrador') dibujarPatronConEjes(ultimoResultado);
+  }
+
+  function obtenerPayload() {
+    document.getElementById('v_stretch_h').innerText = document.getElementById('stretch_h').value + "%";
+    document.getElementById('v_stretch_v').innerText = document.getElementById('stretch_v').value + "%";
+
+    const ids = ['holgura_pecho', 'holgura_cintura', 'bajar_escote', 'abrir_escote', 'ajuste_largo', 'holgura_cadera', 'vuelo_falda', 'ajuste_largo_inf'];
+    const badges = ['v_hpecho', 'v_holg', 'v_bajar', 'v_abrir', 'v_largo', 'v_hcad', 'v_vfalda', 'v_linf'];
+    ids.forEach((id, i) => {
+      if (document.getElementById(id) && document.getElementById(badges[i])) {
+        document.getElementById(badges[i]).innerText = document.getElementById(id).value + " cm";
+      }
+    });
+
+    return {
+      subtipo: document.getElementById('ind_subtipo').value,
+      linea: document.getElementById('linea').value,
+      nodos_offset: nodosOffset,
+      elementos_dibujo: elementosDibujo,
+      textos_custom: textosCustom,
+      tallas_escalado: ["XS", "S", "M", "L", "XL"],
+      medidas: {
+        busto: document.getElementById('busto').value,
+        cintura: document.getElementById('cintura').value,
+        cadera: document.getElementById('cadera').value,
+        talle_del: document.getElementById('talle_del').value,
+        talle_esp: document.getElementById('talle_esp').value,
+        ancho_espalda: document.getElementById('ancho_espalda').value,
+        altura_busto: document.getElementById('altura_busto').value,
+        separacion_busto: document.getElementById('separacion_busto').value,
+        largo_manga: document.getElementById('largo_manga').value,
+        contorno_brazo: document.getElementById('contorno_brazo').value,
+        puno_base: document.getElementById('puno_base').value,
+        largo_falda: document.getElementById('largo_falda').value,
+        largo_pantalon: document.getElementById('largo_pantalon').value,
+        tiro: document.getElementById('tiro').value
+      },
+      transformaciones: {
+        tipo_tejido: document.getElementById('tipo_tejido').value,
+        stretch_h: document.getElementById('stretch_h').value,
+        stretch_v: document.getElementById('stretch_v').value,
+        modo_tela: document.getElementById('modo_tela').value,
+        conjunto_inferior: document.getElementById('conjunto_inferior').value,
+        corte_talle: document.getElementById('corte_talle').value,
+        tipo_escote: document.getElementById('tipo_escote').value,
+        tipo_bajo: document.getElementById('tipo_bajo').value,
+        tipo_manga: document.getElementById('tipo_manga').value,
+        tipo_cuello: document.getElementById('tipo_cuello').value,
+        tipo_puno: document.getElementById('tipo_puno').value,
+        bolsillo_superior: document.getElementById('bolsillo_superior').value,
+        holgura_pecho: document.getElementById('holgura_pecho').value,
+        holgura_cintura: document.getElementById('holgura_cintura').value,
+        bajar_escote: document.getElementById('bajar_escote').value,
+        abrir_escote: document.getElementById('abrir_escote').value,
+        ajuste_largo: document.getElementById('ajuste_largo').value,
+        corte_pantalon: document.getElementById('corte_pantalon').value,
+        tipo_tiro: document.getElementById('tipo_tiro').value,
+        corte_falda: document.getElementById('corte_falda').value,
+        tipo_pretina: document.getElementById('tipo_pretina').value,
+        bolsillo_inferior: document.getElementById('bolsillo_inferior').value,
+        holgura_cadera: document.getElementById('holgura_cadera').value,
+        vuelo_falda: document.getElementById('vuelo_falda').value,
+        ajuste_largo_inf: document.getElementById('ajuste_largo_inf').value,
+        margen_costura: document.getElementById('margen_costura').value,
+        ancho_tela: document.getElementById('ancho_tela').value
+      }
+    };
+  }
+
+  async function actualizarTrazo() {
+    const payload = obtenerPayload();
+    const res = await fetch('/api/trazar', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    ultimoResultado = data;
+
+    if (modoActual === 'escalado') dibujarEscaladoPulcro(data);
+    else if (modoActual === 'maquetacion') dibujarNestingEstructurado(data.nesting);
+    else if (modoActual === 'geometral') dibujarGeometralCompleto(data);
+    else if (modoActual === 'borrador') dibujarPatronConEjes(data);
+
+    renderizarFicha(data);
+  }
+
+  function editarTextoPieza(idPieza, tituloActual, notaActual) {
+    const nuevoTitulo = prompt("Escribe el nuevo nombre para esta pieza:", tituloActual);
+    if (nuevoTitulo === null) return;
+    const nuevaNota = prompt("Escribe la instrucción de corte / hilo para esta pieza:", notaActual);
+    if (nuevaNota === null) return;
+    textosCustom[idPieza] = { titulo: nuevoTitulo.trim() || tituloActual, nota: nuevaNota.trim() || notaActual };
+    actualizarTrazo();
+  }
+
+  function dibujarPatronConEjes(data) {
+    if (!data) return;
+    const svg = document.getElementById('lienzo');
+    const piezas = data.piezas || [];
+    const colorTela = (data.tejido && data.tejido.color_base) ? data.tejido.color_base : "#ffffff";
+    if (!piezas.length) return;
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    piezas.forEach(p => {
+      p.contorno.forEach(([x, y]) => {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      });
+    });
+
+    const esc = 6.8;
+    const pad = 45;
+    const baseW = Math.max(580, ((maxX - minX) * esc) + pad * 2.4);
+    const baseH = Math.max(420, ((maxY - minY) * esc) + pad * 2);
+    const vbW = baseW * zoomFactor;
+    const vbH = baseH * zoomFactor;
+    const vbX = (minX * esc) - pad - (vbW - baseW) * 0.5;
+    const vbY = (minY * esc) - pad - (vbH - baseH) * 0.5;
+    svg.setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
+
+    let html = `
+      <defs>
+        <pattern id="grid10" width="${10*esc}" height="${10*esc}" patternUnits="userSpaceOnUse">
+          <path d="M ${10*esc} 0 L 0 0 0 ${10*esc}" fill="none" stroke="#e2e8f0" stroke-width="0.9"/>
+        </pattern>
+        <pattern id="tramaEntretela" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#ea580c" stroke-width="2" />
+        </pattern>
+        <filter id="sombraPapel" x="-10%" y="-10%" width="125%" height="125%">
+          <feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.12"/>
+        </filter>
+      </defs>
+      <rect x="${vbX}" y="${vbY}" width="${vbW}" height="${vbH}" fill="url(#grid10)" />
+    `;
+
+    piezas.forEach((p, idxP) => {
+      const cx = p.contorno.reduce((acc, v) => acc + v[0], 0) / p.contorno.length;
+      const cy = p.contorno.reduce((acc, v) => acc + v[1], 0) / p.contorno.length;
+      const ptsStr = p.contorno.map(([x, y]) => `${x*esc},${y*esc}`).join(' ');
+
+      html += `<polygon points="${ptsStr}" fill="${colorTela}" filter="url(#sombraPapel)" />`;
+
+      if (p.ejes) {
+        p.ejes.forEach(eje => {
+          html += `<line x1="${eje.p1[0]*esc}" y1="${eje.p1[1]*esc}" x2="${eje.p2[0]*esc}" y2="${eje.p2[1]*esc}" stroke="#0284c7" stroke-width="0.9" stroke-dasharray="3,2" />`;
+          html += `<text x="${eje.p2[0]*esc + 4}" y="${eje.p2[1]*esc + 2}" font-size="6.8" fill="#0369a1" font-weight="600">${eje.lbl}</text>`;
+        });
+      }
+
+      if (p.margen_cm > 0) {
+        const factor = 1 + (p.margen_cm / Math.max(15, p.w));
+        const mPtsStr = p.contorno.map(([x, y]) => `${(cx + (x - cx) * factor)*esc},${(cy + (y - cy) * factor)*esc}`).join(' ');
+        html += `<polygon points="${mPtsStr}" fill="none" stroke="#e11d48" stroke-width="1.1" stroke-dasharray="4,3" />`;
+      }
+
+      html += `<polygon points="${ptsStr}" fill="none" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />`;
+
+      if (p.pinza && p.pinza.length > 0) {
+        html += `<polyline points="${p.pinza.map(([x, y]) => `${x*esc},${y*esc}`).join(' ')}" fill="rgba(37,99,235,0.09)" stroke="#2563eb" stroke-width="1.5" />`;
+      }
+
+      if (p.lineas_corte && p.lineas_corte.length > 0) {
+        p.lineas_corte.forEach(seg => {
+          html += `<polyline points="${seg.map(([x, y]) => `${x*esc},${y*esc}`).join(' ')}" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="6,3" />`;
+        });
+      }
+
+      if (p.hilo) {
+        const [x1, y1] = [p.hilo.p1[0]*esc, p.hilo.p1[1]*esc];
+        const [x2, y2] = [p.hilo.p2[0]*esc, p.hilo.p2[1]*esc];
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2563eb" stroke-width="1.4" />`;
+        html += `<polygon points="${x1},${y1-4} ${x1-3},${y1+3} ${x1+3},${y1+3}" fill="#2563eb" />`;
+        html += `<polygon points="${x2},${y2+4} ${x2-3},${y2-3} ${x2+3},${y2-3}" fill="#2563eb" />`;
+      }
+
+      (p.piquetes || []).forEach(piq => {
+        const [px, py] = [piq.pt[0]*esc, piq.pt[1]*esc];
+        const [dx, dy] = piq.dir;
+        html += `<line x1="${px}" y1="${py}" x2="${px + dx*6}" y2="${py + dy*6}" stroke="#dc2626" stroke-width="2" />`;
+      });
+
+      if (p.puntos_clave) {
+        for (let k in p.puntos_clave) {
+          const [kx, ky] = [p.puntos_clave[k][0]*esc, p.puntos_clave[k][1]*esc];
+          html += `<circle class="nodo-cad" data-nodo="${k}" cx="${kx}" cy="${ky}" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />`;
+        }
+      }
+
+      const pid = p.id_pieza || p.nombre;
+      const custom = textosCustom[pid] || {};
+      const tituloMostrar = custom.titulo || `${idxP + 1}. ${p.nombre}`;
+      const notaMostrar = custom.nota || p.nota;
+
+      html += `<text class="editable-text" onclick="editarTextoPieza('${pid}', '${tituloMostrar.replace(/'/g,"")}', '${notaMostrar.replace(/'/g,"")}')" x="${cx*esc + 8}" y="${cy*esc - 3}" text-anchor="middle" font-size="7.6" font-weight="800" fill="#0f172a">✎ ${tituloMostrar}</text>`;
+      html += `<text class="editable-text" onclick="editarTextoPieza('${pid}', '${tituloMostrar.replace(/'/g,"")}', '${notaMostrar.replace(/'/g,"")}')" x="${cx*esc + 8}" y="${cy*esc + 8}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#475569">${notaMostrar}</text>`;
+    });
+
+    elementosDibujo.forEach((el, idx) => {
+      const ex = el.x * esc, ey = el.y * esc;
+      if (el.tipo === 'boton') {
+        html += `<g onclick="eliminarElemento(${idx})" style="cursor:pointer;"><circle cx="${ex}" cy="${ey}" r="5.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" /><text x="${ex+7}" y="${ey+2}" font-size="6.2" font-weight="700" fill="#0f172a">Botón</text></g>`;
+      } else if (el.tipo === 'broche') {
+        html += `<g onclick="eliminarElemento(${idx})" style="cursor:pointer;"><circle cx="${ex}" cy="${ey}" r="5" fill="#e2e8f0" stroke="#475569" stroke-width="1.8" /><text x="${ex+7}" y="${ey+2}" font-size="6.2" font-weight="700" fill="#475569">Broche</text></g>`;
+      } else if (el.tipo === 'etiqueta') {
+        const ew = 4.5 * esc, eh = 2.0 * esc;
+        html += `<g onclick="eliminarElemento(${idx})" style="cursor:pointer;"><rect x="${ex - ew/2}" y="${ey - eh/2}" width="${ew}" height="${eh}" fill="#fef3c7" stroke="#b45309" stroke-width="1.2" /><text x="${ex}" y="${ey+2}" text-anchor="middle" font-size="5.8" font-weight="800" fill="#92400e">ETIQUETA</text></g>`;
+      } else if (el.tipo === 'entretela') {
+        const ew = (el.w || 7) * esc, eh = (el.h || 7) * esc;
+        html += `<g onclick="eliminarElemento(${idx})" style="cursor:pointer;"><rect x="${ex}" y="${ey}" width="${ew}" height="${eh}" fill="url(#tramaEntretela)" fill-opacity="0.45" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,2" /><text x="${ex + ew/2}" y="${ey + eh/2}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#9a3412">ENTRETELA</text></g>`;
+      } else if (el.tipo === 'piquete') {
+        html += `<g onclick="eliminarElemento(${idx})" style="cursor:pointer;"><line x1="${ex-4}" y1="${ey}" x2="${ex+4}" y2="${ey}" stroke="#dc2626" stroke-width="2.2" /><line x1="${ex}" y1="${ey-4}" x2="${ex}" y2="${ey+4}" stroke="#dc2626" stroke-width="2.2" /></g>`;
+      }
+    });
+
+    svg.innerHTML = html;
+    configurarInteraccionLienzo(svg, esc);
+
+    const footer = document.getElementById('canvasFooter');
+    footer.style.display = 'block';
+    const filasCalce = (data.calce || []).map(c => `
+      <tr>
+        <td><strong>${c.union}</strong></td>
+        <td>${c.medida_a}</td>
+        <td>${c.medida_b}</td>
+        <td style="font-weight:800; color:#059669;">${c.dif}</td>
+        <td><span style="background:#dcfce7; color:#166534; padding:2px 6px; border-radius:4px; font-weight:700; font-size:10px;">✓ ${c.estado}</span></td>
+        <td style="color:#475569;">${c.nota}</td>
+      </tr>
+    `).join('');
+    footer.innerHTML = `
+      <table class="pro-table" style="margin:0;">
+        <thead><tr><th>Auditoría de Calce Sincronizado</th><th>Pieza A</th><th>Pieza B</th><th>Dif. / Embebido</th><th>Estado</th><th>Verificación</th></tr></thead>
+        <tbody>${filasCalce}</tbody>
+      </table>
+    `;
+  }
+
+  function eliminarElemento(idx) {
+    if (herramientaActiva !== 'cursor') return;
+    elementosDibujo.splice(idx, 1);
+    actualizarTrazo();
+  }
+
+  function configurarInteraccionLienzo(svg, esc) {
+    function getSvgPoint(evt) {
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX; pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    if (herramientaActiva !== 'cursor') {
+      let startDrag = null;
+      svg.onmousedown = (e) => {
+        const p = getSvgPoint(e);
+        const xCm = Math.round((p.x / esc) * 2) / 2;
+        const yCm = Math.round((p.y / esc) * 2) / 2;
+        if (herramientaActiva === 'entretela') startDrag = { x: xCm, y: yCm };
+        else { elementosDibujo.push({ tipo: herramientaActiva, x: xCm, y: yCm }); actualizarTrazo(); }
+      };
+      svg.onmouseup = (e) => {
+        if (herramientaActiva === 'entretela' && startDrag) {
+          const p = getSvgPoint(e);
+          const x2 = Math.round((p.x / esc) * 2) / 2;
+          const y2 = Math.round((p.y / esc) * 2) / 2;
+          elementosDibujo.push({ tipo: 'entretela', x: Math.min(startDrag.x, x2), y: Math.min(startDrag.y, y2), w: Math.max(4.0, Math.abs(x2 - startDrag.x)), h: Math.max(4.0, Math.abs(y2 - startDrag.y)) });
+          startDrag = null;
+          actualizarTrazo();
+        }
+      };
+      return;
+    }
+
+    let nodoActivo = null, startSvg = null, offsetInicial = [0, 0];
+    svg.querySelectorAll('.nodo-cad').forEach(el => {
+      el.onmousedown = (e) => {
+        e.stopPropagation();
+        nodoActivo = el.getAttribute('data-nodo');
+        startSvg = getSvgPoint(e);
+        offsetInicial = [...(nodosOffset[nodoActivo] || [0, 0])];
+      };
+    });
+    svg.onmousemove = (e) => {
+      if (!nodoActivo) return;
+      const cur = getSvgPoint(e);
+      const dxCm = Math.round(((cur.x - startSvg.x) / esc) * 2) / 2;
+      const dyCm = Math.round(((cur.y - startSvg.y) / esc) * 2) / 2;
+      nodosOffset[nodoActivo] = [offsetInicial[0] + dxCm, offsetInicial[1] + dyCm];
+      actualizarTrazo();
+    };
+    window.onmouseup = () => { nodoActivo = null; };
+  }
+
+  function dibujarEscaladoPulcro(data) {
+    if (!data || !data.escalado) return;
+    const svg = document.getElementById('lienzo');
+    const esc = 6.0;
+    svg.setAttribute('viewBox', `-35 -35 760 440`);
+
+    let html = `<rect x="-35" y="-35" width="760" height="440" fill="#ffffff" />`;
+    data.escalado.forEach(g => {
+      const ptsStr = g.contorno.map(([x, y]) => `${x*esc},${y*esc}`).join(' ');
+      const isBase = (g.talla === 'M');
+      html += `<polygon points="${ptsStr}" fill="none" stroke="${g.color}" stroke-width="${isBase?'2.2':'1.25'}" stroke-dasharray="${isBase?'none':'4,2'}" />`;
+    });
+
+    (data.escalado_vectores || []).forEach(v => {
+      html += `<line x1="${v.x1*esc}" y1="${v.y1*esc}" x2="${v.x2*esc}" y2="${v.y2*esc}" stroke="${v.color}" stroke-width="1.4" />`;
+      html += `<circle cx="${v.x2*esc}" cy="${v.y2*esc}" r="2.6" fill="${v.color}" />`;
+      html += `<text x="${v.x2*esc + 4}" y="${v.y2*esc - 2}" font-size="6.4" font-weight="700" fill="${v.color}">${v.lbl}</text>`;
+    });
+
+    svg.innerHTML = html;
+
+    const footer = document.getElementById('canvasFooter');
+    footer.style.display = 'block';
+    const filas = (data.escalado_tabla || []).map(r => `
+      <tr>
+        <td><strong>${r.pieza}</strong></td>
+        <td style="color:#0284c7; font-weight:700;">${r.XS}</td>
+        <td style="color:#059669; font-weight:700;">${r.S}</td>
+        <td style="color:#0f172a; font-weight:800; background:#f1f5f9;">${r.M} (Base)</td>
+        <td style="color:#d97706; font-weight:700;">${r.L}</td>
+        <td style="color:#e11d48; font-weight:700;">${r.XL}</td>
+      </tr>
+    `).join('');
+
+    footer.innerHTML = `
+      <table class="pro-table" style="margin:0;">
+        <thead><tr><th>Pieza</th><th>XS</th><th>S</th><th>M (Base)</th><th>L</th><th>XL</th></tr></thead>
+        <tbody>${filas}</tbody>
+      </table>
+    `;
+  }
+
+  function dibujarNestingEstructurado(nest) {
+    if (!nest) return;
+    document.getElementById('canvasFooter').style.display = 'none';
+    if (!nestCustomState) nestCustomState = JSON.parse(JSON.stringify(nest.piezas_acomodadas));
+    const svg = document.getElementById('lienzo');
+    const esc = 4.0;
+    const hRollo = nest.ancho_efectivo * esc;
+
+    let maxRight = 80;
+    nestCustomState.forEach(p => {
+      const r = p.x + (p.rotacion === 90 ? p.h : p.w) + 4;
+      if (r > maxRight) maxRight = r;
+    });
+    const largoReal = Math.round(maxRight * 10) / 10;
+    const wLienzo = largoReal * esc;
+
+    svg.setAttribute('viewBox', `-25 -32 ${wLienzo + 55} ${hRollo + 65}`);
+
+    const esDoblada = (nest.modo_tela === 'doblada');
+    let html = `
+      <rect x="0" y="0" width="${wLienzo}" height="${hRollo}" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+      <line x1="15" y1="-14" x2="${wLienzo - 15}" y2="-14" stroke="#2563eb" stroke-width="2" />
+      <polygon points="${wLienzo - 15},-18 ${wLienzo - 7},-14 ${wLienzo - 15},-10" fill="#2563eb" />
+      <text x="${wLienzo/2}" y="-19" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e3a8a">
+        SENTIDO DEL HILO DE TELA (URDIMBRE) • ${esDoblada ? 'TELA DOBLADA AL LOMO (' + nest.ancho_efectivo + ' CM)' : 'TELA EXTENDIDA 1 CAPA (' + nest.ancho_efectivo + ' CM)'} • CONSUMO: ${nest.consumo_m2} m²
+      </text>
+      <line x1="0" y1="0" x2="${wLienzo}" y2="0" stroke="${esDoblada ? '#dc2626' : '#0f172a'}" stroke-width="${esDoblada ? '3.5' : '2'}" stroke-dasharray="${esDoblada ? '8,4' : 'none'}" />
+    `;
+
+    nestCustomState.forEach((p, idx) => {
+      const ptsAbs = p.contorno_rel.map(([rx, ry]) => {
+        let tx = rx, ty = ry;
+        if (p.rotacion === 90) { tx = p.h - ry; ty = rx; }
+        return `${(p.x + tx)*esc},${(p.y + ty)*esc}`;
+      }).join(' ');
+      const fillCol = p.pegar_lomo ? "rgba(220, 38, 38, 0.14)" : "rgba(5, 150, 105, 0.16)";
+      const strokeCol = p.pegar_lomo ? "#dc2626" : "#059669";
+      html += `<g class="nest-piece" data-idx="${idx}" style="cursor:grab;"><polygon points="${ptsAbs}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.8" /><text x="${(p.x + p.w/2)*esc}" y="${(p.y + p.h/2)*esc}" text-anchor="middle" font-size="7.2" font-weight="800" fill="#0f172a">${p.nombre}</text></g>`;
+    });
+
+    svg.innerHTML = html;
+  }
+
+  function dibujarGeometralCompleto(data) {
+    document.getElementById('canvasFooter').style.display = 'none';
+    if (!data || !data.piezas) return;
+    const svg = document.getElementById('lienzo');
+    const colorTela = (data.tejido && data.tejido.color_base) ? data.tejido.color_base : "#f8fafc";
+
+    const talleDel = data.piezas.find(p => p.id_pieza === 'talle_del');
+    const talleEsp = data.piezas.find(p => p.id_pieza === 'talle_esp');
+    const mangaPieza = data.piezas.find(p => p.id_pieza === 'manga_principal');
+    const cuelloPieza = data.piezas.find(p => p.id_pieza === 'cuello_principal');
+    const punoPieza = data.piezas.find(p => p.id_pieza === 'puno_principal');
+    const bolsilloSup = data.piezas.find(p => p.id_pieza === 'bolsillo_sup');
+
+    const infDel = data.piezas.find(p => p.rol === 'inf_del');
+    const infEsp = data.piezas.find(p => p.rol === 'inf_esp');
+    const pretinaPieza = data.piezas.find(p => p.id_pieza === 'pretina_inf');
+    const bolsilloInf = data.piezas.find(p => p.id_pieza === 'bolsillo_inf');
+
+    const esConjunto = Boolean(talleDel && infDel);
+    const esc = esConjunto ? 3.6 : 4.8;
+    const vbH = esConjunto ? 680 : 580;
+    svg.setAttribute('viewBox', `-380 -55 1120 ${vbH}`);
+
+    const cxDel = -150;
+    const cxEsp = 380;
+    let yOffsetInf = 0;
+
+    let html = `
+      <defs>
+        <pattern id="gridGeom" width="25" height="25" patternUnits="userSpaceOnUse">
+          <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#f1f5f9" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect x="-380" y="-55" width="1120" height="${vbH}" fill="url(#gridGeom)" />
+      <text x="160" y="-28" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">GEOMETRAL DE PRENDA TERMINADA (TODAS LAS PIEZAS ENSAMBLADAS)</text>
+      <text x="${cxDel}" y="-8" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">VISTA DELANTERA</text>
+      <text x="${cxEsp}" y="-8" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">VISTA ESPALDA</text>
+    `;
+
+    if (talleDel && talleEsp) {
+      const oxD = talleDel.meta_geom ? talleDel.meta_geom.ox : talleDel.x;
+      const oxE = talleEsp.meta_geom ? talleEsp.meta_geom.ox : talleEsp.x;
+
+      if (mangaPieza && talleDel.meta_geom && talleEsp.meta_geom) {
+        const mg = mangaPieza.meta_geom;
+        const lManga = mg.largo * esc;
+        const wBoca = mg.ancho_boca * esc;
+        const hPuno = (punoPieza && punoPieza.meta_geom) ? (punoPieza.meta_geom.alt * esc) : 0;
+        const angDrop = 0.42;
+
+        const gDel = talleDel.meta_geom.G, iDel = talleDel.meta_geom.I;
+        [1, -1].forEach(lado => {
+          const hx = cxDel + lado * (gDel[0] * esc), hy = gDel[1] * esc;
+          const sx = cxDel + lado * (iDel[0] * esc), sy = iDel[1] * esc;
+          const ex = hx + lado * Math.sin(angDrop) * (lManga - hPuno);
+          const ey = hy + Math.cos(angDrop) * (lManga - hPuno);
+          const bx = ex - lado * Math.cos(angDrop) * (wBoca * 0.65);
+          const by = ey + Math.sin(angDrop) * (wBoca * 0.65);
+
+          html += `<polygon points="${hx},${hy} ${ex},${ey} ${bx},${by} ${sx},${sy}" fill="${colorTela}" stroke="#0f172a" stroke-width="1.8" />`;
+          if (hPuno > 0) {
+            const pEx = ex + lado * Math.sin(angDrop) * hPuno, pEy = ey + Math.cos(angDrop) * hPuno;
+            const pBx = bx + lado * Math.sin(angDrop) * hPuno, pBy = by + Math.cos(angDrop) * hPuno;
+            html += `<polygon points="${ex},${ey} ${pEx},${pEy} ${pBx},${pBy} ${bx},${by}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />`;
+          }
+        });
+
+        const gEsp = talleEsp.meta_geom.G, iEsp = talleEsp.meta_geom.I;
+        [1, -1].forEach(lado => {
+          const hx = cxEsp + lado * ((gEsp[0] - oxE) * esc), hy = gEsp[1] * esc;
+          const sx = cxEsp + lado * ((iEsp[0] - oxE) * esc), sy = iEsp[1] * esc;
+          const ex = hx + lado * Math.sin(angDrop) * (lManga - hPuno);
+          const ey = hy + Math.cos(angDrop) * (lManga - hPuno);
+          const bx = ex - lado * Math.cos(angDrop) * (wBoca * 0.65);
+          const by = ey + Math.sin(angDrop) * (wBoca * 0.65);
+
+          html += `<polygon points="${hx},${hy} ${ex},${ey} ${bx},${by} ${sx},${sy}" fill="${colorTela}" stroke="#0f172a" stroke-width="1.8" />`;
+          if (hPuno > 0) {
+            const pEx = ex + lado * Math.sin(angDrop) * hPuno, pEy = ey + Math.cos(angDrop) * hPuno;
+            const pBx = bx + lado * Math.sin(angDrop) * hPuno, pBy = by + Math.cos(angDrop) * hPuno;
+            html += `<polygon points="${ex},${ey} ${pEx},${pEy} ${pBx},${pBy} ${bx},${by}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />`;
+          }
+        });
+      }
+
+      const delDer = talleDel.contorno.map(([x, y]) => `${cxDel + (x - oxD)*esc},${y*esc}`).join(' ');
+      const delIzq = talleDel.contorno.map(([x, y]) => `${cxDel - (x - oxD)*esc},${y*esc}`).join(' ');
+      const espDer = talleEsp.contorno.map(([x, y]) => `${cxEsp + (x - oxE)*esc},${y*esc}`).join(' ');
+      const espIzq = talleEsp.contorno.map(([x, y]) => `${cxEsp - (x - oxE)*esc},${y*esc}`).join(' ');
+
+      html += `
+        <polygon points="${delDer}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+        <polygon points="${delIzq}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+        <line x1="${cxDel}" y1="${talleDel.meta_geom.E[1]*esc}" x2="${cxDel}" y2="${talleDel.h*esc}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />
+        <polygon points="${espDer}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+        <polygon points="${espIzq}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+        <line x1="${cxEsp}" y1="${talleEsp.meta_geom.E[1]*esc}" x2="${cxEsp}" y2="${talleEsp.h*esc}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />
+      `;
+
+      if (talleDel.pinza && talleDel.pinza.length > 0) {
+        html += `<polyline points="${talleDel.pinza.map(([x, y]) => `${cxDel + (x - oxD)*esc},${y*esc}`).join(' ')}" fill="none" stroke="#475569" stroke-width="1.2" />`;
+        html += `<polyline points="${talleDel.pinza.map(([x, y]) => `${cxDel - (x - oxD)*esc},${y*esc}`).join(' ')}" fill="none" stroke="#475569" stroke-width="1.2" />`;
+      }
+
+      if (cuelloPieza && talleDel.meta_geom) {
+        const dPt = talleDel.meta_geom.D, ePt = talleDel.meta_geom.E;
+        const altC = (cuelloPieza.meta_geom ? cuelloPieza.meta_geom.alt : 7.5) * esc * 0.55;
+        const hx = dPt[0] * esc, hy = dPt[1] * esc, ey = ePt[1] * esc;
+        html += `<polygon points="${cxDel},${ey} ${cxDel + hx*1.15},${ey + altC*0.7} ${cxDel + hx},${hy} ${cxDel},${hy - altC*0.45}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.7" />`;
+        html += `<polygon points="${cxDel},${ey} ${cxDel - hx*1.15},${ey + altC*0.7} ${cxDel - hx},${hy} ${cxDel},${hy - altC*0.45}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.7" />`;
+        html += `<rect x="${cxEsp - hx}" y="${hy - altC*0.65}" width="${hx*2}" height="${altC*0.75}" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.7" />`;
+      }
+
+      if (bolsilloSup) {
+        const bx = cxDel + (talleDel.w * 0.48) * esc;
+        const by = (talleDel.h * 0.42) * esc;
+        html += `<rect x="${bx - (bolsilloSup.w*esc)*0.5}" y="${by}" width="${bolsilloSup.w*esc}" height="${bolsilloSup.h*esc}" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.4" />`;
+      }
+
+      yOffsetInf = (talleDel.h * esc) + 6;
+    }
+
+    if (infDel && infEsp) {
+      const hPret = (pretinaPieza && pretinaPieza.meta_geom) ? (pretinaPieza.meta_geom.alt * esc) : 0;
+      const yBaseInf = yOffsetInf + hPret;
+
+      if (infDel.meta_geom && infDel.meta_geom.tipo === 'falda') {
+        const oxFD = infDel.meta_geom.ox, oxFE = infEsp.meta_geom.ox;
+        const fDer = infDel.contorno.map(([x, y]) => `${cxDel + (x - oxFD)*esc},${yBaseInf + y*esc}`).join(' ');
+        const fIzq = infDel.contorno.map(([x, y]) => `${cxDel - (x - oxFD)*esc},${yBaseInf + y*esc}`).join(' ');
+        const feDer = infEsp.contorno.map(([x, y]) => `${cxEsp + (x - oxFE)*esc},${yBaseInf + y*esc}`).join(' ');
+        const feIzq = infEsp.contorno.map(([x, y]) => `${cxEsp - (x - oxFE)*esc},${yBaseInf + y*esc}`).join(' ');
+
+        html += `
+          <polygon points="${fDer}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+          <polygon points="${fIzq}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+          <polygon points="${feDer}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+          <polygon points="${feIzq}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+        `;
+
+        if (hPret > 0) {
+          const wCin = infDel.w * 0.85 * esc;
+          html += `<rect x="${cxDel - wCin}" y="${yOffsetInf}" width="${wCin*2}" height="${hPret}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />`;
+          html += `<rect x="${cxEsp - wCin}" y="${yOffsetInf}" width="${wCin*2}" height="${hPret}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />`;
+        }
+      } else if (infDel.meta_geom && infDel.meta_geom.tipo === 'pantalon') {
+        const minXD = Math.min(...infDel.contorno.map(pt => pt[0]));
+        const pDer = infDel.contorno.map(([x, y]) => `${cxDel + (x - minXD)*esc},${yBaseInf + y*esc}`).join(' ');
+        const pIzq = infDel.contorno.map(([x, y]) => `${cxDel - (x - minXD)*esc},${yBaseInf + y*esc}`).join(' ');
+
+        const minXE = Math.min(...infEsp.contorno.map(pt => pt[0]));
+        const peDer = infEsp.contorno.map(([x, y]) => `${cxEsp + (x - minXE)*esc},${yBaseInf + y*esc}`).join(' ');
+        const peIzq = infEsp.contorno.map(([x, y]) => `${cxEsp - (x - minXE)*esc},${yBaseInf + y*esc}`).join(' ');
+
+        html += `
+          <polygon points="${pDer}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+          <polygon points="${pIzq}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+          <line x1="${cxDel}" y1="${yBaseInf}" x2="${cxDel}" y2="${yBaseInf + 18*esc}" stroke="#475569" stroke-width="1.3" stroke-dasharray="3,2" />
+          <polygon points="${peDer}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+          <polygon points="${peIzq}" fill="${colorTela}" stroke="#0f172a" stroke-width="2" />
+        `;
+
+        if (hPret > 0) {
+          const wCinP = infDel.w * 0.78 * esc;
+          html += `<rect x="${cxDel - wCinP}" y="${yOffsetInf}" width="${wCinP*2}" height="${hPret}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />`;
+          html += `<circle cx="${cxDel}" cy="${yOffsetInf + hPret*0.5}" r="3.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />`;
+          html += `<rect x="${cxEsp - wCinP}" y="${yOffsetInf}" width="${wCinP*2}" height="${hPret}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />`;
+        }
+
+        if (bolsilloInf) {
+          const wCinP = infDel.w * 0.78 * esc;
+          html += `<line x1="${cxDel + wCinP*0.55}" y1="${yBaseInf}" x2="${cxDel + wCinP}" y2="${yBaseInf + 14*esc}" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,2" />`;
+          html += `<line x1="${cxDel - wCinP*0.55}" y1="${yBaseInf}" x2="${cxDel - wCinP}" y2="${yBaseInf + 14*esc}" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,2" />`;
+        }
+      }
+    }
+
+    elementosDibujo.forEach(el => {
+      const gx = cxDel + el.x * esc;
+      const gy = el.y * esc;
+      if (el.tipo === 'boton') html += `<circle cx="${gx}" cy="${gy}" r="4.2" fill="#ffffff" stroke="#0f172a" stroke-width="1.4" />`;
+      else if (el.tipo === 'broche') html += `<circle cx="${gx}" cy="${gy}" r="3.8" fill="#cbd5e1" stroke="#334155" stroke-width="1.4" />`;
+      else if (el.tipo === 'etiqueta') html += `<rect x="${gx-10}" y="${gy-4}" width="20" height="8" fill="#fef3c7" stroke="#b45309" stroke-width="1" />`;
+    });
+
+    svg.innerHTML = html;
+  }
+
+  function renderizarFicha(data) {
+    const f = data.ficha;
+    if (!f) return;
+    document.getElementById('tablaFichaGeneral').innerHTML = `
+      <tr><th>Código</th><td><strong>${f.codigo}</strong></td><th>Tejido & Elasticidad</th><td>${f.tejido}</td></tr>
+      <tr><th>Disposición de Corte</th><td><strong>${f.modo_corte}</strong></td><th>Ancho Rollo / Consumo</th><td>${f.ancho_tela} cm • <strong>${f.consumo_m2} m²</strong></td></tr>
+    `;
+    document.getElementById('tablaFichaCalce').innerHTML = `
+      <thead><tr><th>Unión Sincronizada</th><th>Fórmula</th><th>Pieza A</th><th>Pieza B</th><th>Diferencia</th><th>Estado</th></tr></thead>
+      <tbody>${(data.calce || []).map(c => `<tr><td><strong>${c.union}</strong></td><td>${c.formula}</td><td>${c.medida_a}</td><td>${c.medida_b}</td><td><strong>${c.dif}</strong></td><td style="color:#059669; font-weight:700;">✓ ${c.estado}</td></tr>`).join('')}</tbody>
+    `;
+    document.getElementById('tablaFichaAvios').innerHTML = `
+      <thead><tr><th>Avío / Entretela / Etiqueta</th><th>Coordenada X</th><th>Coordenada Y</th><th>Dimensiones</th></tr></thead>
+      <tbody>${elementosDibujo.length ? elementosDibujo.map(e => `<tr><td><strong>${e.tipo.toUpperCase()}</strong></td><td>${e.x} cm</td><td>${e.y} cm</td><td>${e.w ? e.w + ' × ' + e.h + ' cm' : 'Estándar'}</td></tr>`).join('') : '<tr><td colspan="4">Sin avíos manuales colocados aún.</td></tr>'}</tbody>
+    `;
+    document.getElementById('tablaFichaPiezas').innerHTML = `
+      <thead><tr><th>Pieza</th><th>Ancho</th><th>Largo</th><th>Margen</th><th>Instrucción</th></tr></thead>
+      <tbody>${(f.desglose_piezas || []).map(pz => `<tr><td><strong>${pz.nombre}</strong></td><td>${pz.ancho_cm} cm</td><td>${pz.largo_cm} cm</td><td>${pz.margen_cm} cm</td><td>${pz.instruccion}</td></tr>`).join('')}</tbody>
+    `;
+  }
+
+  async function descargarDXF() {
+    const payload = obtenerPayload();
+    const res = await fetch('/api/exportar_dxf', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `VektorTex_${payload.linea.toUpperCase()}_${payload.subtipo.toUpperCase()}.dxf`;
+    a.click();
+  }
+
+  iniciar();
+</script>
+</body>
+</html>
